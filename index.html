@@ -921,11 +921,14 @@ function unlockCosmetic(k) {
 /* =====================================================================
    13. ÇİZİM
    ===================================================================== */
-// 14 parça: 01 zemin, 02-06 gövde (aynı görselden, daralan), 07 üst gövde, 08 tepe, 09-14 bulut→uzay
-const BG = { n: 14, segH: W * 1.5, overlap: 0.18, imgs: [], spire: 7, tipF: 0.17 };
+// Yığın (alttan üste): zemin, 9 sabit gövde (düz/aynalı dönüşümlü), 4 daralan gövde, üst gövde, tepe, 6 gök.
+// Aynı gövde dosyası birçok katta yeniden kullanılır: 22 kat ama yalnız 15 görsel (bellek).
+const BG_ORDER = ['zemin', ...Array.from({ length: 9 }, (_, i) => i % 2 ? 'govde-ayna' : 'govde'),
+  'darala1', 'darala2', 'darala3', 'darala4', 'ust', 'tepe', 'gok1', 'gok2', 'gok3', 'gok4', 'gok5', 'gok6'];
+const BG = { n: BG_ORDER.length, segH: W * 1.5, overlap: 0.18, imgs: {}, spire: BG_ORDER.indexOf('tepe'), tipF: 0.17 };
 BG.step = BG.segH * (1 - BG.overlap);
 BG.total = BG.segH + (BG.n - 1) * BG.step;
-for (let i = 0; i < BG.n; i++) {
+for (const name of new Set(BG_ORDER)) {
   const img = new Image();
   img.decoding = 'async';
   img.onload = () => {
@@ -933,16 +936,16 @@ for (let i = 0; i < BG.n; i++) {
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     const x = c.getContext('2d');
     x.drawImage(img, 0, 0);
-    if (i > 0) {                          // üst parçanın alt şeridini erit
+    if (name !== 'zemin') {               // üst parçanın alt şeridini erit
       const f = c.height * BG.overlap;
       const g = x.createLinearGradient(0, c.height - f, 0, c.height);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       x.globalCompositeOperation = 'destination-in';
       x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
     }
-    BG.imgs[i] = c;
+    BG.imgs[name] = c;
   };
-  img.src = `bg/${String(i + 1).padStart(2, '0')}.jpg?v=2`;
+  img.src = `bg/${name}.jpg?v=3`;
 }
 // yakın katman: hızlı kayan toz/yıldız zerreleri (paralaks)
 const MOTES = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.random() * 1400, r: Math.random() * 1.6 + .4, a: Math.random() * .35 + .15 }));
@@ -954,7 +957,7 @@ function drawBackdrop() {
   const k = tipOff / (1000 * PX_PER_M - 0.28 * H);
   const off = Math.min(BG.total - H, climbed * k);
   for (let i = 0; i < BG.n; i++) {
-    const c = BG.imgs[i]; if (!c) continue;
+    const c = BG.imgs[BG_ORDER[i]]; if (!c) continue;
     const bottom = H + off - i * BG.step, top = bottom - BG.segH;
     if (bottom < 0 || top > H) continue;
     ctx.drawImage(c, 0, top, W, BG.segH);
@@ -1066,7 +1069,29 @@ function draw() {
   drawBackdrop();
   const now = performance.now() / 1000;
   const sx = shakeA > 0.2 ? fx(-shakeA, shakeA) : 0, sy = shakeA > 0.2 ? fx(-shakeA, shakeA) : 0;
+  // hız çizgileri: hızlı yükselişte ekranın iki yanından aşağı akan ince çizgiler
+  if (state === 'play' && !S.reduced && P.vy < -820) {
+    const a = Math.min(0.35, (-P.vy - 820) / 1400);
+    ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (const m of MOTES) {
+      const x = m.x < W / 2 ? m.x * 0.25 : W - (W - m.x) * 0.25;   // kenarlara topla
+      const y = ((m.y - camY * 2.2) % 1400 + 1400) % 1400; if (y > H) continue;
+      ctx.moveTo(x, y); ctx.lineTo(x, y - 18 - m.r * 14);
+    }
+    ctx.stroke();
+  }
   ctx.save(); ctx.translate(sx, -camY + sy);
+
+  // yükseklik cetveli: sol kenarda dünyayla birlikte akan çentikler (her 10 m), 50 m'de etiket
+  {
+    const top = Math.floor(-(camY) / PX_PER_M / 10) * 10 + 10, bot = Math.max(0, Math.floor(-(camY + H) / PX_PER_M / 10) * 10);
+    ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = '9px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (let m = bot; m <= top; m += 10) {
+      const y = -m * PX_PER_M, big = m % 50 === 0;
+      ctx.fillRect(0, y, big ? 12 : 6, 1.5);
+      if (big && m > 0) ctx.fillText(m + ' m', 15, y);
+    }
+  }
 
   for (const p of plats) drawPlat(p, now);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
