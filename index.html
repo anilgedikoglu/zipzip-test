@@ -942,7 +942,7 @@ for (let i = 0; i < BG.n; i++) {
     }
     BG.imgs[i] = c;
   };
-  img.src = `bg/${String(i + 1).padStart(2, '0')}.jpg`;
+  img.src = `bg/${String(i + 1).padStart(2, '0')}.jpg?v=2`;
 }
 // yakın katman: hızlı kayan toz/yıldız zerreleri (paralaks)
 const MOTES = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.random() * 1400, r: Math.random() * 1.6 + .4, a: Math.random() * .35 + .15 }));
