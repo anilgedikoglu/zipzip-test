@@ -595,16 +595,58 @@ let bannerTO = 0;
 function banner(text) { const b = $('banner'); b.textContent = text; b.classList.add('on'); clearTimeout(bannerTO); bannerTO = setTimeout(() => b.classList.remove('on'), 1100); }
 
 /* =====================================================================
-   11. ÇİZİM (arka plan düz siyah)
+   11. ÇİZİM
    ===================================================================== */
+
+/* ---- Arka plan: 10 parçalık dikey panorama (bg/01..10.jpg) ----
+   Parçalar alttan üste dizilir; her üst parçanın alt şeridi saydamlaşarak
+   alttakinin üstüne biner (dikişi yumuşatır). Arka plan oyundan yavaş kayar
+   (paralaks) ve 1000 m'de son parçanın (uzay) tepesine ulaşır. */
+const BG = { n: 10, segH: W * 1.5, overlap: 0.1, imgs: [], ready: 0 };
+BG.step = BG.segH * (1 - BG.overlap);
+BG.total = BG.segH + (BG.n - 1) * BG.step;
+for (let i = 0; i < BG.n; i++) {
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => {
+    // üstteki parçaların alt kenarını alfa ile erit (önceden, bir kez)
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    if (i > 0) {
+      const f = c.height * BG.overlap;
+      const g = x.createLinearGradient(0, c.height - f, 0, c.height);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.globalCompositeOperation = 'destination-in';
+      x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    }
+    BG.imgs[i] = c; BG.ready++;
+  };
+  img.src = `bg/${String(i + 1).padStart(2, '0')}.jpg`;
+}
+function drawBackdrop() {
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const climbed = Math.max(0, -camY - H * 0.7);                 // kameranın tırmandığı piksel
+  const k = (BG.total - H) / (GOAL * PX_PER_M);
+  const off = Math.min(BG.total - H, climbed * k);
+  for (let i = 0; i < BG.n; i++) {
+    const c = BG.imgs[i]; if (!c) continue;
+    const bottom = H + off - i * BG.step, top = bottom - BG.segH;
+    if (bottom < 0 || top > H) continue;
+    ctx.drawImage(c, 0, top, W, BG.segH);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.fillRect(0, 0, W, H);   // oyun öğeleri öne çıksın
+}
+
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 function draw() {
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawBackdrop();
   ctx.save(); ctx.translate(0, -camY);
 
   for (const p of plats) {
-    if (p.type === 'g') { ctx.fillStyle = '#111'; ctx.fillRect(0, p.y, W, 600); ctx.fillStyle = '#6fd3a8'; ctx.fillRect(0, p.y, W, 5); continue; }
+    if (p.type === 'g') { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, p.y, W, 600); ctx.fillStyle = '#6fd3a8'; ctx.fillRect(0, p.y, W, 4); continue; }
     if (p.type === 'w') { ctx.fillStyle = '#555'; rr(p.x, p.y, p.w, p.h, 5); ctx.fill(); continue; }
     if (p.type === 's') {                                     // dükkân: kapılı geniş kat
       ctx.fillStyle = p.used ? '#5a4a20' : '#ffd34d'; rr(p.x, p.y, p.w, 12, 6); ctx.fill();
@@ -614,6 +656,7 @@ function draw() {
     }
     const col = { n: '#7fe0d0', m: '#c9a7ff', c: '#c08a5a', b: '#7fe0d0', x: '#ff5a6a' }[p.type];
     ctx.globalAlpha = p.broken ? Math.max(0, 1 - p.t * 3) : 1;
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(p.x + 1, p.y + 3, p.w, 11, 6); ctx.fill();
     ctx.fillStyle = col; rr(p.x, p.y, p.w, 11, 6); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.4)'; rr(p.x + 5, p.y + 2, p.w - 10, 3, 2); ctx.fill();
     if (p.type === 'c') { ctx.strokeStyle = 'rgba(40,20,5,.7)'; ctx.lineWidth = 1.2; ctx.beginPath();
