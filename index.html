@@ -1500,7 +1500,7 @@ requestAnimationFrame(frame);
 window.__zz = { get P() { return P; }, get plats() { return plats; }, get state() { return state; }, get hp() { return hp; },
   get meters() { return Math.floor(-maxY / PX_PER_M); }, get coins() { return coins; }, set coins(v) { coins = v; },
   get chain() { return chain; }, get perfects() { return perfects; }, get items() { return items; },
-  start, useSkill, openShop, onTap, collect, applyUpgrade, get skills() { return skills; } };
+  bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, start, useSkill, openShop, onTap, collect, applyUpgrade, get skills() { return skills; } };
 })();
 </script>
 </body>
