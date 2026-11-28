@@ -316,10 +316,10 @@ const buzz = ms => { if (S.vib && navigator.vibrate) navigator.vibrate(ms); };
 const G = 1500, JUMP = 760, SPRING = 1250, PX_PER_M = 10, GOAL = 1000, R = 12;
 const MAX_HP = 1000, FALL_DMG = 250, SPIKE_DMG = 120, SHOP_EVERY = 250, MAX_SLOTS = 3;
 const SKILLS = {
-  dj:     { icon: '⤒', cd: 0,  charges: 3, price: 15 },
-  shield: { icon: '🛡', cd: 20, price: 20 },
-  leap:   { icon: '⇈', cd: 15, price: 20 },
-  flick:  { icon: '↟', cd: 8,  price: 15 }
+  dj:     { icon: '⤒', cd: 0,  charges: 3, price: 6 },
+  shield: { icon: '🛡', cd: 20, price: 8 },
+  leap:   { icon: '⇈', cd: 15, price: 8 },
+  flick:  { icon: '↟', cd: 8,  price: 6 }
 };
 const ITEMS = {                       // toplanabilirler
   heal:   { icon: '✚', col: '#ff6b7a' },
@@ -382,8 +382,8 @@ function addBackup(p, y, h) {
 function maybeItem(p) {
   if (p.type !== 'n' && p.type !== 'm') return;
   const r = Math.random();
-  if (r < 0.28) items.push({ type: 'coin', x: p.x + p.w / 2, y: p.y - 24, on: p, bob: rnd(0, 6) });
-  else if (r < 0.345) items.push({ type: pick(Object.keys(ITEMS)), x: p.x + p.w / 2, y: p.y - 26, on: p, bob: rnd(0, 6) });
+  if (r < 0.36) items.push({ type: 'coin', x: p.x + p.w / 2, y: p.y - 24, on: p, bob: rnd(0, 6) });
+  else if (r < 0.425) items.push({ type: pick(Object.keys(ITEMS)), x: p.x + p.w / 2, y: p.y - 26, on: p, bob: rnd(0, 6) });
 }
 function genUpTo(yTop) {
   while (topGen > yTop) {
@@ -752,7 +752,7 @@ function renderShop() {
   $('shopCoins').textContent = t('coins', { n: coins });
   const goods = [
     ...Object.keys(SKILLS).map(id => ({ id, icon: SKILLS[id].icon, name: t('sk_' + id), desc: t('sk_' + id + '_d'), price: SKILLS[id].price })),
-    { id: 'heal', icon: '✚', name: t('g_heal'), desc: t('g_heal_d'), price: 10 }
+    { id: 'heal', icon: '✚', name: t('g_heal'), desc: t('g_heal_d'), price: 5 }
   ];
   $('goods').innerHTML = goods.map(g => {
     const own = g.id !== 'heal' && g.id !== 'dj' && skillIndex(g.id) >= 0;
