@@ -921,7 +921,8 @@ function unlockCosmetic(k) {
 /* =====================================================================
    13. ÇİZİM
    ===================================================================== */
-const BG = { n: 10, segH: W * 1.5, overlap: 0.1, imgs: [] };
+// 14 parça: 01 zemin, 02-06 gövde (aynı görselden, daralan), 07 üst gövde, 08 tepe, 09-14 bulut→uzay
+const BG = { n: 14, segH: W * 1.5, overlap: 0.18, imgs: [], spire: 7, tipF: 0.17 };
 BG.step = BG.segH * (1 - BG.overlap);
 BG.total = BG.segH + (BG.n - 1) * BG.step;
 for (let i = 0; i < BG.n; i++) {
@@ -948,7 +949,9 @@ const MOTES = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.
 function drawBackdrop() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   const climbed = Math.max(0, -camY - H * 0.7);
-  const k = (BG.total - H) / (1000 * PX_PER_M);
+  // gökdelenin sivri ucu 1000 m'de topun hizasına (ekranın %42'si) gelsin
+  const tipOff = 0.42 * H - BG.tipF * BG.segH - H + BG.spire * BG.step + BG.segH;
+  const k = tipOff / (1000 * PX_PER_M - 0.28 * H);
   const off = Math.min(BG.total - H, climbed * k);
   for (let i = 0; i < BG.n; i++) {
     const c = BG.imgs[i]; if (!c) continue;
