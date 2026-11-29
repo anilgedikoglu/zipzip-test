@@ -1,3 +1,5 @@
+> **Bu repo yalnız web aynasıdır.** Oyunun kaynağı ve tüm notlar: `anilgedikoglu/hoptop` deposu, `game/` klasörü (`C:\src\hoptop`). Burada değişiklik yapma; `tools/publish_web.py` ile güncellenir.
+
 # Zıpzıp (test)
 
 Dikey tırmanma web oyunu, test sürümü. Tek dosya: `index.html` (saf HTML/Canvas/JS, bağımlılık yok).
