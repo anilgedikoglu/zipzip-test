@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Zıpzıp</title>
+<title>Hoptop</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden;
@@ -126,7 +126,7 @@
   <div id="count"></div>
 
   <div class="screen on" id="menu">
-    <h1>ZIPZIP</h1>
+    <h1>HOPTOP</h1>
     <div class="note" id="titleNote"></div>
     <button class="btn" data-go="race1000" data-t="race1000"></button>
     <button class="btn" data-go="endless" data-t="endless"></button>
@@ -252,7 +252,7 @@ const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } 
 const TX = {
   tr: {
     race1000: '1000 m Yarışı', race2000: '2000 m Yarışı', endless: 'Sonsuz Tırmanış', daily: 'Günün Parkuru · {d}',
-    records: 'Rekorlar', stats: 'İstatistik', settings: 'Ayarlar', testBuild: 'Test sürümü',
+    records: 'Rekorlar', stats: 'İstatistik', settings: 'Ayarlar', testBuild: '',
     paused: 'Duraklatıldı', resume: 'Devam', restart: 'Baştan', retire: 'Bunlarla bırak', toMenu: 'Ana menü',
     quitQ: 'Çıkmak istiyor musun?', quitNote: 'Bu tırmanış kaydedilmez.', no: 'Vazgeç', yesQuit: 'Çık',
     shop: 'Dükkân', leaveShop: 'Dükkândan çık', coins: '● {n} altın', buy: 'Al', owned: 'Takılı', full: 'Yer yok', bought: 'Alındı',
@@ -271,7 +271,7 @@ const TX = {
     stHeight: 'Yükseklik', stBest: 'En iyi', stScore: 'Skor', stTime: 'Süre', stCombo: 'En uzun kombo', stPerfect: 'Mükemmel zıplama',
     combo: 'Kombo ×{n}', mult: ' · skor ×{m}', milestone: '{m} m!', comboMs: 'Kombo {n}!', hurt: '-{n}',
     perfect: 'Mükemmel!', perfectN: 'Mükemmel ×{n}', near: 'Kıl payı! +15', blocked: 'Engellendi',
-    pocketMenu: 'Cebinde: {s}', pocketShieldMenu: 'Kalkanla başlayacaksın', shareText: 'Zıpzıp\'te {v}! Sen de dene:',
+    pocketMenu: 'Cebinde: {s}', pocketShieldMenu: 'Kalkanla başlayacaksın', shareText: 'Hoptop\'ta {v}! Sen de dene:',
     ghost: 'hayalet', newSkin: 'Yeni görünüm: {s}', newTitle: 'Unvan: {s}',
     st_dist: 'Toplam tırmanış', st_bounces: 'Toplam zıplama', st_maxCombo: 'En uzun kombo', st_runs: 'Oynanan tur',
     st_coins: 'Toplanan altın', st_pickups: 'Toplanan eşya', st_perfects: 'Mükemmel zıplama', st_fav: 'En sevdiğin platform', st_titles: 'Unvanlar',
@@ -300,7 +300,7 @@ const TX = {
   },
   en: {
     race1000: '1000 m Race', race2000: '2000 m Race', endless: 'Endless Climb', daily: 'Daily Run · {d}',
-    records: 'Records', stats: 'Stats', settings: 'Settings', testBuild: 'Test build',
+    records: 'Records', stats: 'Stats', settings: 'Settings', testBuild: '',
     paused: 'Paused', resume: 'Resume', restart: 'Restart', retire: 'Retire with these', toMenu: 'Main menu',
     quitQ: 'Quit this run?', quitNote: 'This climb will not be saved.', no: 'Never mind', yesQuit: 'Quit',
     shop: 'Shop', leaveShop: 'Leave the shop', coins: '● {n} coins', buy: 'Buy', owned: 'Equipped', full: 'No slot', bought: 'Bought',
@@ -319,7 +319,7 @@ const TX = {
     stHeight: 'Height', stBest: 'Best', stScore: 'Score', stTime: 'Time', stCombo: 'Longest combo', stPerfect: 'Perfect bounces',
     combo: 'Combo ×{n}', mult: ' · score ×{m}', milestone: '{m} m!', comboMs: 'Combo {n}!', hurt: '-{n}',
     perfect: 'Perfect!', perfectN: 'Perfect ×{n}', near: 'Close call! +15', blocked: 'Blocked',
-    pocketMenu: 'In your pocket: {s}', pocketShieldMenu: 'You start with a shield', shareText: 'I got {v} in Zıpzıp! Try it:',
+    pocketMenu: 'In your pocket: {s}', pocketShieldMenu: 'You start with a shield', shareText: 'I got {v} in Hoptop! Try it:',
     ghost: 'ghost', newSkin: 'New look: {s}', newTitle: 'Title: {s}',
     st_dist: 'Total climbed', st_bounces: 'Total bounces', st_maxCombo: 'Longest combo', st_runs: 'Runs played',
     st_coins: 'Coins collected', st_pickups: 'Items collected', st_perfects: 'Perfect bounces', st_fav: 'Favourite platform', st_titles: 'Titles',
@@ -1413,23 +1413,29 @@ function resultCard() {
   }
   x.textAlign = 'center';
   const g = x.createLinearGradient(0, 160, 0, 300); g.addColorStop(0, '#ffe27a'); g.addColorStop(1, '#ff8a5c');
-  x.fillStyle = g; x.font = '900 150px system-ui'; x.fillText('ZIPZIP', 540, 300);
+  x.fillStyle = g; x.font = '900 150px system-ui'; x.fillText('HOPTOP', 540, 300);
   x.fillStyle = '#fff'; x.font = '600 48px system-ui';
   x.fillText(lastResult.mode === 'endless' ? t('endless') : lastResult.mode === 'daily' ? t('daily', { d: todayStr() }) : t('race' + GOALM), 540, 420);
   x.fillStyle = '#ffd34d'; x.font = '900 190px system-ui'; x.fillText(lastResult.big, 540, 650);
   x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '500 46px system-ui';
   x.fillText(`${t('stHeight')} ${lastResult.m} m · ${t('stScore')} ${lastResult.score}`, 540, 780);
-  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '500 36px system-ui'; x.fillText(location.host + location.pathname, 540, 980);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '500 36px system-ui'; x.fillText(window.HoptopApp ? 'Hoptop' : location.host + location.pathname, 540, 980);
   return c;
 }
 function saveImage() {
-  resultCard().toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'zipzip.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+  if (window.HoptopApp) return appShare('');
+  resultCard().toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'hoptop.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+}
+// Mağaza uygulamasında (Flutter WebView) paylaşım yerel paylaşım sayfasıyla yapılır.
+function appShare(text) {
+  try { window.HoptopApp.postMessage(JSON.stringify({ text, img: resultCard().toDataURL('image/png') })); } catch (e) {}
 }
 async function share() {
   const text = t('shareText', { v: lastResult.big }), url = location.origin + location.pathname;
+  if (window.HoptopApp) return appShare(text);
   try {
     const blob = await new Promise(r => resultCard().toBlob(r));
-    const file = new File([blob], 'zipzip.png', { type: 'image/png' });
+    const file = new File([blob], 'hoptop.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], text, url });
     if (navigator.share) return await navigator.share({ text, url });
   } catch (e) { if (e && e.name === 'AbortError') return; }
