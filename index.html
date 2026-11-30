@@ -1605,7 +1605,8 @@ function drawPlat(p, now) {
       for (let k = 0; k < 3; k++) { const sx = x + w * (0.25 + k * 0.25); ctx.moveTo(sx - 3, y + 8); ctx.lineTo(sx + 3, y + 3); } ctx.stroke(); break;
     case 'a': ctx.beginPath(); ctx.arc(cx, y + 6, 3, 0, 7); ctx.stroke(); break;
     case 'x': ctx.fillStyle = PT.x.col; ctx.beginPath();
-      for (let sx = x + 4; sx < x + w - 4; sx += 9) { ctx.moveTo(sx, y); ctx.lineTo(sx + 4.5, y - 7); ctx.lineTo(sx + 9, y); }
+      { const n = Math.max(1, Math.floor((w - 8) / 9)), tw = (w - 8) / n;   // dişler platformun içine tam sığar
+        for (let k = 0; k < n; k++) { const sx = x + 4 + k * tw; ctx.moveTo(sx, y); ctx.lineTo(sx + tw / 2, y - 7); ctx.lineTo(sx + tw, y); } }
       ctx.fill(); break;
     case 'd': ctx.setLineDash([4, 4]); ctx.strokeRect(x + 4, y + 3, w - 8, 5); ctx.setLineDash([]); break;
     case 'v': { const o = ((now * 30 * p.dir) % 12 + 12) % 12;
