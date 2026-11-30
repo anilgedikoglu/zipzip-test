@@ -1323,6 +1323,18 @@ for (const k of 'nbcmpiaxdvjuqs') {
   };
   im.src = `plat/${k}.png`;
 }
+// dikey duvar: ChatGPT tuğla sütunu (plat/w.png, tools/make_wall.py). Başlık + taban sabit, tuğla gövde kırpılarak uzar.
+const WALL = new Image(); WALL.src = 'plat/w.png';
+const WALL_CAP = 22, WALL_BASE = 16, WALL_BODY = 54;   // kaynak pikseli (64 px genişlik)
+function drawWall(p) {
+  const im = WALL, sw = im.width, sh = im.height, k = (p.w + 4) / WALL_BODY;   // gövde çarpışma kutusundan 2'şer px taşar
+  const dw = sw * k, x0 = p.x + p.w / 2 - dw / 2, capD = WALL_CAP * k, baseD = WALL_BASE * k;
+  const top = p.y - capD * 0.5, bot = p.y + p.h + baseD * 0.4, mid = bot - baseD - (top + capD);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x0 + dw * 0.55, top + capD, dw * 0.45, mid);   // sağda hafif gölge
+  ctx.drawImage(im, 0, WALL_CAP, sw, Math.min(sh - WALL_CAP - WALL_BASE, mid / k), x0, top + capD - 0.5, dw, mid + 1);
+  ctx.drawImage(im, 0, sh - WALL_BASE, sw, WALL_BASE, x0, bot - baseD, dw, baseD);
+  ctx.drawImage(im, 0, 0, sw, WALL_CAP, x0, top, dw, capD);
+}
 function drawPlatSprite(p, sp, now, flip) {
   const im = sp.im, sw = im.width, sh = im.height, k = PLAT_K;
   const w = Math.round(p.w + 6), x0 = Math.round(p.x - 3), dh = sh * k;
@@ -1649,7 +1661,10 @@ function drawPlat(p, now) {
     else { ctx.fillStyle = PT.g.col; ctx.fillRect(0, p.y, W, 4); }
     return;
   }
-  if (p.type === 'w') { ctx.fillStyle = '#5b6470'; rr(p.x, p.y, p.w, p.h, 5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(p.x + 2, p.y + 3, 2, p.h - 6); return; }
+  if (p.type === 'w') {
+    if (WALL.complete && WALL.naturalWidth) return drawWall(p);
+    ctx.fillStyle = '#5b6470'; rr(p.x, p.y, p.w, p.h, 5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(p.x + 2, p.y + 3, 2, p.h - 6); return;
+  }
   const sp = PLAT[p.type];
   if (sp) return drawPlatRich(p, sp, now);
   if (p.type === 's') {
