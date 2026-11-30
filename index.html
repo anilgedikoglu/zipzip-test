@@ -123,6 +123,58 @@
   .chk label { display: flex; align-items: center; gap: 6px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 700; }
   .chk img { width: 30px; height: 30px; }
   .coins { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 900; }
+
+  /* ---------- Bitiş ekranı (1.2.0): tek sütun, her şey aynı 320 px ızgarada ---------- */
+  #over { background: radial-gradient(120% 55% at 50% 16%, rgba(98,58,190,.78), rgba(14,9,36,.93) 62%, rgba(7,5,20,.97));
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  #over.dead { background: radial-gradient(120% 55% at 50% 16%, rgba(140,48,112,.72), rgba(20,8,32,.93) 62%, rgba(9,5,20,.97)); }
+  .ov { width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; margin: auto 0; }
+  .screen.on .ov > * { animation: rise .42s cubic-bezier(.2,.8,.2,1) both; }
+  .screen.on .ov > :nth-child(2) { animation-delay: .05s; } .screen.on .ov > :nth-child(3) { animation-delay: .1s; }
+  .screen.on .ov > :nth-child(4) { animation-delay: .15s; } .screen.on .ov > :nth-child(5) { animation-delay: .2s; }
+  .screen.on .ov > :nth-child(6) { animation-delay: .25s; } .screen.on .ov > :nth-child(n+7) { animation-delay: .3s; }
+  .screen.on #ovFace { animation: ovPop .6s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes ovPop { from { opacity: 0; transform: scale(.4) translateY(20px); } to { opacity: 1; transform: none; } }
+  body.reduced .screen.on .ov > * { animation: none !important; }
+  #ovFace { position: static; inset: auto; flex: none; width: 88px; height: 88px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+  #over h2 { margin: 6px 0 0; font-size: 22px; font-weight: 800; letter-spacing: .2px; opacity: .92; }
+  .ovBig { margin-top: 2px; font-size: 64px; line-height: 1; font-weight: 900; color: var(--gold); letter-spacing: -1.5px;
+    font-variant-numeric: tabular-nums; text-shadow: 0 6px 24px rgba(255,170,40,.35); }
+  .ovBig small { font-size: .45em; letter-spacing: 0; margin-left: 4px; opacity: .85; }
+  .ovBadge { margin-top: 10px; padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; color: var(--ink);
+    background: linear-gradient(180deg,#ffe27a,#ffc23d); box-shadow: 0 3px 10px rgba(255,190,50,.35); }
+  .ovBadge:empty { display: none; }
+  .ovProg { width: 100%; margin-top: 18px; }
+  .ovProg[hidden] { display: none; }
+  .ovBar { position: relative; height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px var(--line); }
+  .ovBar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; width: 0; background: linear-gradient(90deg,#ff9a4d,#ffd34d);
+    box-shadow: 0 0 12px rgba(255,190,60,.5); transition: width .9s cubic-bezier(.2,.8,.2,1) .25s; }
+  .ovBar b { position: absolute; top: -4px; width: 3px; height: 18px; margin-left: -1.5px; border-radius: 2px; background: #fff; opacity: .85; }
+  .ovBar b[hidden] { display: none; }
+  .ovCap { display: flex; justify-content: space-between; margin-top: 7px; font-size: 12px; font-weight: 700; opacity: .7;
+    font-variant-numeric: tabular-nums; }
+  .ovTiles { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+  .ovTiles div { background: rgba(255,255,255,.06); border-radius: 14px; padding: 10px 12px; box-shadow: inset 0 0 0 1px var(--line);
+    display: flex; flex-direction: column; gap: 2px; text-align: left; }
+  .ovTiles small { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .6; }
+  .ovTiles b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #over .list { margin-top: 10px; max-width: none; }
+  #over .list:empty { display: none; }
+  .ovAct { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+  .ovAct .btn { min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .ovAct svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ovMain { height: 58px; font-size: 20px; }
+  .ovMain svg { width: 22px; height: 22px; stroke-width: 2.8; }
+  .ovRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ovRow .btn { height: 48px; padding: 0 8px; font-size: 15px; white-space: nowrap; }
+  .ovLink { display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; border: 0; background: none;
+    color: rgba(255,255,255,.72); font: inherit; font-size: 15px; font-weight: 700; }
+  .ovLink:active { color: #fff; transform: scale(.97); }
+  #over.win .ovTiles div, #over.win .list, #over.win .ovRow .btn { background: rgba(18,12,46,.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  @media (max-width: 340px) { .ovBig { font-size: 54px; } .ovRow .btn { font-size: 14px; gap: 6px; } .ovRow svg { width: 17px; height: 17px; } }
+  @media (max-height: 640px) { #ovFace { width: 62px; height: 62px; } .ovBig { font-size: 52px; } .ovProg, .ovTiles { margin-top: 12px; }
+    .ovTiles div { padding: 7px 12px; } .ovTiles b { font-size: 18px; } .ovAct { margin-top: 14px; gap: 8px; } .ovMain { height: 52px; } .ovRow .btn { height: 44px; } .ovLink { height: 38px; } }
+  body.bigui .ovRow .btn { font-size: 16px; } body.bigui .ovTiles b { font-size: 22px; }
   .coins img { width: 20px; height: 20px; }
   .sk img { width: 38px; height: 38px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
   .sk { background: rgba(20,14,48,.62); }
@@ -335,17 +387,23 @@
   </div>
 
   <div class="screen" id="over">
-    <h2 id="overTitle"></h2>
-    <div class="big" id="overBig"></div>
-    <div class="sub" id="overSub"></div>
-    <div class="list" id="overStats"></div>
-    <div class="list" id="overList"></div>
-    <button class="btn" data-go="restart" data-t="again"></button>
-    <div class="row">
-      <button class="btn ghost small" data-go="share" id="shareBtn" data-t="share"></button>
-      <button class="btn ghost small" data-go="saveimg" data-t="saveImg"></button>
+    <div class="ov">
+      <canvas id="ovFace" width="192" height="192" aria-hidden="true"></canvas>
+      <h2 id="overTitle"></h2>
+      <div class="ovBig" id="overBig"></div>
+      <div class="ovBadge" id="overSub"></div>
+      <div class="ovProg" id="overProg"><div class="ovBar"><i></i><b></b></div><div class="ovCap"><span></span><span></span></div></div>
+      <div class="ovTiles" id="overStats"></div>
+      <div class="list" id="overList"></div>
+      <div class="ovAct">
+        <button class="btn ovMain" data-go="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg><span data-t="again"></span></button>
+        <div class="ovRow">
+          <button class="btn ghost" data-go="share" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-t="share"></span></button>
+          <button class="btn ghost" data-go="saveimg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg><span data-t="saveImg"></span></button>
+        </div>
+        <button class="ovLink" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span data-t="toMenu"></span></button>
+      </div>
     </div>
-    <button class="btn ghost" data-go="home" data-t="toMenu"></button>
   </div>
 
   <div class="screen" id="records">
@@ -441,6 +499,7 @@ const TX = {
     hint: 'Sağa-sola kaydır · inmeden hemen önce dokun: mükemmel zıplama · havada dokun: çift zıplama · aşağı fırlat: dalış',
     fell: 'Düştün!', dead: 'Can bitti!', summit: 'Zirve! 🎉', retired: 'Bıraktın',
     newRec: 'Yeni rekor!', rankN: '{n}. sıradasın', left: '{m} m kalmıştı',
+    ovCombo: 'Kombo', ovPerfect: 'Mükemmel', ovRec: 'Rekor {v}', ovGoal: 'Hedef {m} m',
     stHeight: 'Yükseklik', stBest: 'En iyi', stScore: 'Skor', stTime: 'Süre', stCombo: 'En uzun kombo', stPerfect: 'Mükemmel zıplama',
     combo: 'Kombo ×{n}', mult: ' · skor ×{m}', milestone: '{m} m!', comboMs: 'Kombo {n}!', hurt: '-{n}',
     perfect: 'Mükemmel!', perfectN: 'Mükemmel ×{n}', near: 'Kıl payı! +15', blocked: 'Engellendi',
@@ -496,6 +555,7 @@ const TX = {
     hint: 'Slide left-right · tap just before landing: perfect bounce · tap in mid-air: double jump · flick down: dive',
     fell: 'You fell!', dead: 'Out of HP!', summit: 'Summit! 🎉', retired: 'Retired',
     newRec: 'New record!', rankN: 'You are #{n}', left: '{m} m to go',
+    ovCombo: 'Combo', ovPerfect: 'Perfect', ovRec: 'Best {v}', ovGoal: 'Goal {m} m',
     stHeight: 'Height', stBest: 'Best', stScore: 'Score', stTime: 'Time', stCombo: 'Longest combo', stPerfect: 'Perfect bounces',
     combo: 'Combo ×{n}', mult: ' · score ×{m}', milestone: '{m} m!', comboMs: 'Combo {n}!', hurt: '-{n}',
     perfect: 'Perfect!', perfectN: 'Perfect ×{n}', near: 'Close call! +15', blocked: 'Blocked',
@@ -1742,55 +1802,55 @@ function drawBall(now) {
   ctx.restore();
 }
 // Yüz: bakan gözler, kırpma, nokta ağız; ifadeler: happy (gülümseme), joy (^^ + kocaman açık ağız), wow (iri göz + O ağız), sad (surat asma)
-function drawFace() {
-  const B = BODY, ink = '#2a1840';
-  const low = hp < maxHp * 0.25, md = hurtT > 0 ? 'hurt' : B.mood || (low ? 'low' : '');
+function drawFace(c = ctx, o = null) {   // o: portre için {mood, gx, gy, blink}
+  const B = o || BODY, ink = '#2a1840';
+  const low = hp < maxHp * 0.25, md = o ? o.mood : hurtT > 0 ? 'hurt' : B.mood || (low ? 'low' : '');
   const fx0 = B.gx * 1.2, fy0 = B.gy * 0.9;                       // yüz bakış yönüne hafif kayar
   const EX = [-4 + fx0, 4.5 + fx0], EY = -2 + fy0;
-  ctx.fillStyle = 'rgba(255,110,90,' + (md === 'joy' || md === 'happy' ? .65 : .45) + ')';
-  ctx.beginPath(); ctx.arc(-7 + fx0, 4 + fy0, 2.2, 0, 7); ctx.arc(8 + fx0, 4 + fy0, 2.2, 0, 7); ctx.fill();
-  ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineCap = 'round';
+  c.fillStyle = 'rgba(255,110,90,' + (md === 'joy' || md === 'happy' ? .65 : .45) + ')';
+  c.beginPath(); c.arc(-7 + fx0, 4 + fy0, 2.2, 0, 7); c.arc(8 + fx0, 4 + fy0, 2.2, 0, 7); c.fill();
+  c.strokeStyle = ink; c.fillStyle = ink; c.lineCap = 'round';
   // gözler
   if (md === 'hurt') {
-    ctx.lineWidth = 1.6; ctx.beginPath();
-    for (const ex of EX) { ctx.moveTo(ex - 2.2, EY - 2); ctx.lineTo(ex + 2.2, EY + 2); ctx.moveTo(ex + 2.2, EY - 2); ctx.lineTo(ex - 2.2, EY + 2); }
-    ctx.stroke();
+    c.lineWidth = 1.6; c.beginPath();
+    for (const ex of EX) { c.moveTo(ex - 2.2, EY - 2); c.lineTo(ex + 2.2, EY + 2); c.moveTo(ex + 2.2, EY - 2); c.lineTo(ex - 2.2, EY + 2); }
+    c.stroke();
   } else if (md === 'joy') {                                        // ^^
-    ctx.lineWidth = 1.6; ctx.beginPath();
-    for (const ex of EX) { ctx.moveTo(ex - 2.6, EY + 1); ctx.quadraticCurveTo(ex, EY - 3.4, ex + 2.6, EY + 1); }
-    ctx.stroke();
+    c.lineWidth = 1.6; c.beginPath();
+    for (const ex of EX) { c.moveTo(ex - 2.6, EY + 1); c.quadraticCurveTo(ex, EY - 3.4, ex + 2.6, EY + 1); }
+    c.stroke();
   } else if (B.blink > 0) {                                         // kırpma: kapalı göz çizgisi
-    ctx.lineWidth = 1.4; ctx.beginPath();
-    for (const ex of EX) { ctx.moveTo(ex - 2.8, EY + 0.4); ctx.quadraticCurveTo(ex, EY + 1.8, ex + 2.8, EY + 0.4); }
-    ctx.stroke();
+    c.lineWidth = 1.4; c.beginPath();
+    for (const ex of EX) { c.moveTo(ex - 2.8, EY + 0.4); c.quadraticCurveTo(ex, EY + 1.8, ex + 2.8, EY + 0.4); }
+    c.stroke();
   } else {
     const er = md === 'wow' ? 4.3 : 3.6, pr = md === 'wow' ? 1.5 : 1.8, room = er - pr - 0.3;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(EX[0], EY, er, 0, 7); ctx.arc(EX[1], EY, er, 0, 7); ctx.fill();
-    ctx.fillStyle = ink; ctx.beginPath();
-    for (const ex of EX) ctx.arc(ex + B.gx * room, EY + B.gy * room, pr, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
-    for (const ex of EX) ctx.arc(ex + B.gx * room - 0.6, EY + B.gy * room - 0.7, 0.55, 0, 7);
-    ctx.fill(); ctx.fillStyle = ink;
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(EX[0], EY, er, 0, 7); c.arc(EX[1], EY, er, 0, 7); c.fill();
+    c.fillStyle = ink; c.beginPath();
+    for (const ex of EX) c.arc(ex + B.gx * room, EY + B.gy * room, pr, 0, 7);
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath();
+    for (const ex of EX) c.arc(ex + B.gx * room - 0.6, EY + B.gy * room - 0.7, 0.55, 0, 7);
+    c.fill(); c.fillStyle = ink;
     if (md === 'sad' || md === 'low') {                             // çatık kaşlar
-      ctx.lineWidth = 1.2; ctx.beginPath();
-      ctx.moveTo(EX[0] - 3, EY - 4.2); ctx.lineTo(EX[0] + 2, EY - 5.6); ctx.moveTo(EX[1] + 3, EY - 4.2); ctx.lineTo(EX[1] - 2, EY - 5.6); ctx.stroke();
+      c.lineWidth = 1.2; c.beginPath();
+      c.moveTo(EX[0] - 3, EY - 4.2); c.lineTo(EX[0] + 2, EY - 5.6); c.moveTo(EX[1] + 3, EY - 4.2); c.lineTo(EX[1] - 2, EY - 5.6); c.stroke();
     }
   }
   // ağız
   const mx = 0.5 + fx0 * 1.1, my = 5.2 + fy0;
-  ctx.lineWidth = 1.4; ctx.beginPath();
+  c.lineWidth = 1.4; c.beginPath();
   switch (md) {
     case 'joy':                                                      // kocaman açık gülüş + dil
-      ctx.moveTo(mx - 4, my - 0.8); ctx.quadraticCurveTo(mx, my + 6.5, mx + 4, my - 0.8); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#ff7a8a'; ctx.beginPath(); ctx.arc(mx, my + 2.6, 1.6, 0, Math.PI); ctx.fill(); break;
-    case 'happy': ctx.moveTo(mx - 3, my - 0.6); ctx.quadraticCurveTo(mx, my + 3.2, mx + 3, my - 0.6); ctx.stroke(); break;
-    case 'wow': ctx.ellipse(mx, my + 0.6, 1.7, 2.3, 0, 0, 7); ctx.fill(); break;
-    case 'sad': case 'hurt': ctx.moveTo(mx - 3, my + 1.8); ctx.quadraticCurveTo(mx, my - 1.6, mx + 3, my + 1.8); ctx.stroke(); break;
-    case 'low': ctx.moveTo(mx - 2.2, my + 0.8); ctx.lineTo(mx + 2.2, my + 0.3); ctx.stroke(); break;
-    default: ctx.arc(mx, my, 1.15, 0, 7); ctx.fill();               // nokta ağız
+      c.moveTo(mx - 4, my - 0.8); c.quadraticCurveTo(mx, my + 6.5, mx + 4, my - 0.8); c.closePath(); c.fill();
+      c.fillStyle = '#ff7a8a'; c.beginPath(); c.arc(mx, my + 2.6, 1.6, 0, Math.PI); c.fill(); break;
+    case 'happy': c.moveTo(mx - 3, my - 0.6); c.quadraticCurveTo(mx, my + 3.2, mx + 3, my - 0.6); c.stroke(); break;
+    case 'wow': c.ellipse(mx, my + 0.6, 1.7, 2.3, 0, 0, 7); c.fill(); break;
+    case 'sad': case 'hurt': c.moveTo(mx - 3, my + 1.8); c.quadraticCurveTo(mx, my - 1.6, mx + 3, my + 1.8); c.stroke(); break;
+    case 'low': c.moveTo(mx - 2.2, my + 0.8); c.lineTo(mx + 2.2, my + 0.3); c.stroke(); break;
+    default: c.arc(mx, my, 1.15, 0, 7); c.fill();               // nokta ağız
   }
-  ctx.lineCap = 'butt';
+  c.lineCap = 'butt';
 }
 
 function draw() {
@@ -2057,7 +2117,7 @@ let lastResult = null;
 function endRun(reason) {
   if (state === 'over') return;
   state = 'over'; windOn(false); P.charge = null;
-  const m = Math.floor(-maxY / PX_PER_M);
+  const m = Math.floor(-maxY / PX_PER_M), prevBest = S.best;
   let title, big, sub = '', list = null, me = null;
   if (reason === 'goal') {
     const v = +elapsed.toFixed(2);
@@ -2071,22 +2131,59 @@ function endRun(reason) {
   } else {
     title = reason === 'retire' ? t('retired') : t('dead'); big = m + ' m';
     if (mode === 'endless') { if (m > S.best) { S.best = m; sub = t('newRec'); saveGhost(); } }
-    else sub = t('left', { m: GOALM - m });
   }
   if (mode === 'endless' && score > S.bestScore) S.bestScore = score;
   S.st.bounces += bounces; S.st.perfects += perfects; S.st.maxCombo = Math.max(S.st.maxCombo, bestCombo);
   for (const k in runTypes) S.st.types[k] = (S.st.types[k] || 0) + runTypes[k];
   save();
   lastResult = { mode, m, time: elapsed, score, big, win: reason === 'goal' };
-  $('over').classList.toggle('win', reason === 'goal');
-  $('overTitle').textContent = title; $('overBig').textContent = big; $('overSub').textContent = sub;
-  const bestTxt = mode !== 'endless' ? (recList()[0] ? fmt(recList()[0]) : '—') : S.best + ' m';
-  const rows = [[t('stHeight'), m + ' m'], [t('stBest'), bestTxt], [t('stScore'), score], [t('stTime'), fmt(elapsed)],
-    [t('stCombo'), bestCombo], [t('stPerfect'), perfects]];
-  $('overStats').innerHTML = rows.map(r => `<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+  const win = reason === 'goal';
+  $('over').classList.toggle('win', win); const dead = reason !== 'goal' && reason !== 'retire';
+  $('over').classList.toggle('dead', dead);
+  $('overTitle').textContent = title; $('overSub').textContent = sub;
+  // büyük sayı sayarak açılır (azaltılmış harekette doğrudan)
+  const bigEl = $('overBig'), setBig = p => { bigEl.innerHTML = win ? fmt(elapsed * p) : Math.round(m * p) + '<small>m</small>'; };
+  if (S.reduced) setBig(1);
+  else { const t0 = performance.now() + 120; setBig(0);
+    const run = now => { const p = Math.min(1, Math.max(0, (now - t0) / 750)); setBig(1 - Math.pow(1 - p, 3)); if (p < 1 && state === 'over') requestAnimationFrame(run); };
+    requestAnimationFrame(run); }
+  // ilerleme: yarışta hedefe, sonsuzda rekora göre
+  const prog = $('overProg'), fill = prog.querySelector('i'), mark = prog.querySelector('b'), cap = prog.querySelectorAll('.ovCap span');
+  prog.hidden = win || (mode === 'endless' && prevBest <= 0); mark.hidden = true; fill.style.transition = 'none'; fill.style.width = '0';
+  let frac = 0;
+  if (!prog.hidden && mode !== 'endless') { frac = m / GOALM; cap[0].textContent = t('left', { m: Math.max(0, GOALM - m) }); cap[1].textContent = t('ovGoal', { m: GOALM }); }
+  else if (!prog.hidden) { const top = Math.max(m, prevBest); frac = m / top;
+    mark.hidden = false; mark.style.left = (prevBest / top * 100) + '%';   // eski rekorun yeri
+    cap[0].textContent = m + ' m'; cap[1].textContent = t('ovRec', { v: prevBest + ' m' }); }
+  const fillTo = () => { fill.style.width = Math.min(100, frac * 100) + '%'; };
+  if (S.reduced) fillTo(); else requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.transition = ''; fillTo(); }));
+  const best = recList()[0];
+  const tiles = [[t('stScore'), score], win ? [t('stBest'), best ? fmt(best) : '—'] : [t('stTime'), fmt(elapsed)],
+    [t('ovCombo'), bestCombo], [t('ovPerfect'), perfects]];
+  $('overStats').innerHTML = tiles.map(r => `<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   if (list) renderList($('overList'), list.slice(0, 5), me); else $('overList').innerHTML = '';
-  $('shareBtn').textContent = t('share');
+  $('shareBtn').querySelector('span').textContent = t('share');
+  ovFace(win || sub ? 'joy' : dead ? 'sad' : 'happy');
   setTimeout(() => { if (state === 'over') show('over'); }, reason === 'goal' ? 900 : 300);
+}
+let ovFaceId = 0;
+function ovFace(md) {
+  const c = $('ovFace').getContext('2d'), [c1, c2] = SKINS[S.skin] || SKINS.classic;
+  const o = { mood: md, gx: 0, gy: md === 'sad' ? 0.5 : -0.3, blink: 0 };
+  let tx = 0, ty = o.gy, nextLook = 0, nextBlink = performance.now() + 1200, last = performance.now();
+  const id = ++ovFaceId;
+  const frame = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (md !== 'joy' && now > nextLook) { tx = frnd(-0.8, 0.8); ty = md === 'sad' ? frnd(0.3, 0.9) : frnd(-0.6, 0.3); nextLook = now + frnd(900, 2200); }
+    if (now > nextBlink) { o.blink = 0.13; nextBlink = now + frnd(2000, 4500); }
+    o.blink = Math.max(0, o.blink - dt); o.gx += (tx - o.gx) * Math.min(1, dt * 10); o.gy += (ty - o.gy) * Math.min(1, dt * 10);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 192, 192); c.setTransform(7, 0, 0, 7, 96, 96);
+    const g = c.createRadialGradient(-4, -5, 2, 0, 0, R + 2); g.addColorStop(0, c1); g.addColorStop(1, c2);
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+    drawFace(c, o);
+    if (state === 'over' && !S.reduced && id === ovFaceId) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 function renderList(el, list, me) {
   el.innerHTML = list.length ? list.map((v, i) => `<div class="${v === me ? 'me' : ''}"><span>${i + 1}.</span><span>${fmt(v)}</span></div>`).join('')
@@ -2151,7 +2248,7 @@ async function share() {
     if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], text, url });
     if (navigator.share) return await navigator.share({ text, url });
   } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text + ' ' + url); $('shareBtn').textContent = t('copied'); } catch {}
+  try { await navigator.clipboard.writeText(text + ' ' + url); $('shareBtn').querySelector('span').textContent = t('copied'); } catch {}
 }
 
 /* ---- ayarlar ---- */
@@ -2224,7 +2321,7 @@ requestAnimationFrame(frame);
 window.__zz = { get P() { return P; }, get plats() { return plats; }, get state() { return state; }, get hp() { return hp; },
   get meters() { return Math.floor(-maxY / PX_PER_M); }, get coins() { return coins; }, set coins(v) { coins = v; },
   get chain() { return chain; }, get perfects() { return perfects; }, get items() { return items; },
-  bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, get parts() { return parts; }, start, useSkill, openShop, openUpgrade, onTap, collect, applyUpgrade, get skills() { return skills; }, BODY, mood, impact, get camY() { return camY; }, get hurtT() { return hurtT; }, set hurtT(v) { hurtT = v; } };
+  bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, get parts() { return parts; }, start, useSkill, openShop, openUpgrade, onTap, collect, applyUpgrade, get skills() { return skills; }, BODY, mood, impact, get camY() { return camY; }, endRun, cfg(md, g, my) { if (md) { mode = md; GOALM = g; } if (my != null) maxY = my; }, get S() { return S; }, get hurtT() { return hurtT; }, set hurtT(v) { hurtT = v; } };
 })();
 </script>
 </body>
