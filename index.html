@@ -374,13 +374,11 @@
 
   <div class="screen" id="upgrade">
     <h2 id="upgTitle"></h2>
-    <div class="note" data-t="upgNote"></div>
     <div class="goods" id="upgList"></div>
   </div>
 
   <div class="screen" id="retireScr">
     <h2 data-t="pocketQ"></h2>
-    <div class="note" data-t="pocketNote2"></div>
     <div class="chk" id="pocketChk"></div>
     <button class="btn" data-go="doretire" data-t="retireOk"></button>
     <button class="btn ghost" data-go="retireback" data-t="never"></button>
@@ -2012,8 +2010,6 @@ function start(key) {
   $('barWrap').style.display = mode !== 'endless' ? '' : 'none';
   $('retireBtn').style.display = mode === 'endless' ? '' : 'none';
   renderSkills();
-  $('hint').textContent = t('hint'); $('hint').style.display = '';
-  setTimeout(() => $('hint').style.display = 'none', 6000);
 }
 function togglePause() {
   if (state === 'play' || state === 'count') { state = 'paused'; show('pause'); windOn(false); P.charge = null; }
@@ -2021,7 +2017,7 @@ function togglePause() {
 }
 
 /* ---- dükkân ---- */
-function openShop() { state = 'shop'; renderShop(); $('shopNote').innerHTML = t('shopHint'); show('shop'); buzz(20); windOn(false); }
+function openShop() { state = 'shop'; renderShop(); $('shopNote').innerHTML = ''; show('shop'); buzz(20); windOn(false); }
 const GOODS = [...Object.keys(SKILLS).map(id => ({ id, price: SKILLS[id].price })), { id: 'heal', price: 5 }, { id: 'pshield', price: 6 }];
 const goodName = id => SKILLS[id] ? t('sk_' + id) : t('g_' + id);
 const goodDesc = id => SKILLS[id] ? t('sk_' + id + '_d') : t('g_' + id + '_d');
