@@ -96,6 +96,9 @@
   .upg { width: 100%; max-width: 320px; text-align: left; padding: 14px 16px; border-radius: 16px; border: 0;
     background: rgba(255,255,255,.1); color: #fff; font-size: 16px; font-weight: 700; box-shadow: inset 0 0 0 1.5px rgba(255,211,77,.5); }
   .upg small { display: block; font-weight: 400; opacity: .7; font-size: 13px; margin-top: 3px; }
+  .upg { display: flex; align-items: center; gap: 12px; }
+  .upg img { width: 52px; height: 52px; flex: none; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+  .upg span { min-width: 0; }
 
   /* ---------- Cila 1.1: ortak ekran dili ---------- */
   :root { --gold: #ffd34d; --ink: #1b1433; --card: rgba(34,24,78,.9); --line: rgba(255,255,255,.14); }
@@ -1942,7 +1945,7 @@ function openUpgrade(m) {
   state = 'upgrade'; windOn(false); SFX.goal(); buzz([20, 30, 20]);
   const pool = UPGRADES.slice().sort(() => Math.random() - .5).slice(0, 3);
   $('upgTitle').textContent = t('upgTitle', { m });
-  $('upgList').innerHTML = pool.map(u => `<button class="upg" data-upg="${u}">${t('u_' + u)}<small>${t('u_' + u + '_d')}</small></button>`).join('');
+  $('upgList').innerHTML = pool.map(u => `<button class="upg" data-upg="${u}"><img src="icons/up_${u}.png" alt=""><span>${t('u_' + u)}<small>${t('u_' + u + '_d')}</small></span></button>`).join('');
   show('upgrade');
 }
 function applyUpgrade(u) {
@@ -2148,7 +2151,7 @@ requestAnimationFrame(frame);
 window.__zz = { get P() { return P; }, get plats() { return plats; }, get state() { return state; }, get hp() { return hp; },
   get meters() { return Math.floor(-maxY / PX_PER_M); }, get coins() { return coins; }, set coins(v) { coins = v; },
   get chain() { return chain; }, get perfects() { return perfects; }, get items() { return items; },
-  bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, get parts() { return parts; }, start, useSkill, openShop, onTap, collect, applyUpgrade, get skills() { return skills; } };
+  bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, get parts() { return parts; }, start, useSkill, openShop, openUpgrade, onTap, collect, applyUpgrade, get skills() { return skills; } };
 })();
 </script>
 </body>
