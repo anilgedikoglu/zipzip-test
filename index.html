@@ -829,6 +829,7 @@ const TX = {
     title1: 'Çatı Katı Kaşifi', title2: 'Bulut Avcısı', title3: 'Yörünge Gezgini', title4: 'Yıldız Tozu', title5: 'Gezegen Atlayan',
     pt_n: 'Taş', pt_b: 'Hızlandırıcı', pt_c: 'Kırılgan', pt_m: 'Hareketli', pt_p: 'Yay', pt_i: 'Buz', pt_a: 'Mıknatıs',
     ptc_x: 'Kaktüs', ptc_d: 'Serap', ptc_q: 'Vaha', ptc_i: 'Tuz', ptc_j: 'Pekmez', ptc_u: 'Kum bulutu', ptc_v: 'Kum oluğu', ptc_a: 'Scarab', ptc_b: 'Davul', ptc_m: 'Uçan halı',
+    ptd_x: 'Deniz kestanesi', ptd_j: 'Denizanası', ptd_i: 'Kaygan yosun', ptd_u: 'Kabarcık', ptd_q: 'Sünger', ptd_d: 'Köpük', ptd_v: 'Akıntı', ptd_a: 'Deniz şakayığı', ptd_m: 'Kaplumbağa', ptd_c: 'Kırılgan mercan', ptd_b: 'Deniz kabuğu',
     pt_x: 'Dikenli', pt_d: 'Kaybolan', pt_v: 'Yürüyen bant', pt_s: 'Dükkân', pt_g: 'Zemin', pt_j: 'Bal', pt_u: 'Bulut', pt_q: 'Su birikintisi'
   },
   en: {
@@ -896,6 +897,7 @@ const TX = {
     title1: 'Rooftop Explorer', title2: 'Cloud Hunter', title3: 'Orbit Wanderer', title4: 'Stardust', title5: 'Planet Hopper',
     pt_n: 'Stone', pt_b: 'Booster', pt_c: 'Fragile', pt_m: 'Moving', pt_p: 'Spring', pt_i: 'Ice', pt_a: 'Magnet',
     ptc_x: 'Cactus', ptc_d: 'Mirage', ptc_q: 'Oasis', ptc_i: 'Salt', ptc_j: 'Date syrup', ptc_u: 'Sand cloud', ptc_v: 'Sand chute', ptc_a: 'Scarab', ptc_b: 'Drum', ptc_m: 'Flying carpet',
+    ptd_x: 'Sea urchin', ptd_j: 'Jellyfish', ptd_i: 'Slick moss', ptd_u: 'Bubbles', ptd_q: 'Sponge', ptd_d: 'Sea foam', ptd_v: 'Current', ptd_a: 'Anemone', ptd_m: 'Sea turtle', ptd_c: 'Brittle coral', ptd_b: 'Seashell',
     pt_x: 'Spiked', pt_d: 'Vanishing', pt_v: 'Conveyor', pt_s: 'Shop', pt_g: 'Ground', pt_j: 'Honey', pt_u: 'Cloud', pt_q: 'Puddle'
   }
 };
@@ -2198,7 +2200,7 @@ function stepVertical(dt) {
   genUpTo(camY - 60);
   plats = plats.filter(p => p.y < camY + H + 120);
   // yeni platform türü ilk kez görününce kısa tanıtım (yalnız bir kez, kayıtlı)
-  for (const p of plats) if (TYPE_W[p.type] && p.y > camY + 40 && !S.seenT.includes(p.type)) { S.seenT.push(p.type); save(); banner(t('newPlat', { s: t((WORLD.id === 'col' && 'xdqijuvabm'.includes(p.type) ? 'ptc_' : 'pt_') + p.type) })); break; }
+  for (const p of plats) if (TYPE_W[p.type] && p.y > camY + 40 && !S.seenT.includes(p.type)) { S.seenT.push(p.type); save(); banner(t('newPlat', { s: t((WORLD.id === 'col' && 'xdqijuvabm'.includes(p.type) ? 'ptc_' : WORLD.id === 'deniz' && 'xjiuqdvamcb'.includes(p.type) ? 'ptd_' : 'pt_') + p.type) })); break; }
 
   // iz, parçacık, yazı, dalga, hayalet kaydı
   const tl = 12 + Math.min(16, chain * 3);
@@ -2399,8 +2401,8 @@ function drawPart(q) {
 // Platform görselleri (ChatGPT, game/plat/*.png): üç parçalı çizim (iki uç sabit, orta esner).
 // surf: görseldeki basılan yüzeyin satırı (saydamlıktan ölçülür) — top tam o çizgiye konar.
 const PLAT = {}, PLAT_K = 0.28;
-const WPLAT = { orman: { x: 'xo', p: 'po', s: 'so' }, col: { n: 'nc', p: 'pc', s: 'sc', m: 'mc', b: 'bc', x: 'xc', q: 'qc', i: 'ic', j: 'jc', u: 'uc', d: 'dc', v: 'vc', a: 'ac' }, deniz: { n: 'nd', p: 'pd', s: 'nd', b: 'bd' } };   // 6 Ara: denizde dükkân kayalık platform üstünde mağara (icons/shop_deniz)   // 6 Ara: trambolin + dükkân da mekâna özel
-for (const k of [...'nbcmpiaxdvjuqs', 'xo', 'nc', 'nd', 'po', 'so', 'pc', 'sc', 'pd', 'sd', 'mc', 'bc', 'xc', 'qc', 'ic', 'jc', 'uc', 'dc', 'vc', 'ac', 'bd']) {
+const WPLAT = { orman: { x: 'xo', p: 'po', s: 'so' }, col: { n: 'nc', p: 'pc', s: 'sc', m: 'mc', b: 'bc', x: 'xc', q: 'qc', i: 'ic', j: 'jc', u: 'uc', d: 'dc', v: 'vc', a: 'ac' }, deniz: { n: 'nd', p: 'pd', s: 'nd', b: 'bd', x: 'xd', j: 'jd', i: 'id', u: 'ud', q: 'qd', d: 'dd', v: 'vd', a: 'ad', m: 'md', c: 'cd' } };   // 6 Ara: denizde dükkân kayalık platform üstünde mağara (icons/shop_deniz)   // 6 Ara: trambolin + dükkân da mekâna özel
+for (const k of [...'nbcmpiaxdvjuqs', 'xo', 'nc', 'nd', 'po', 'so', 'pc', 'sc', 'pd', 'sd', 'mc', 'bc', 'xc', 'qc', 'ic', 'jc', 'uc', 'dc', 'vc', 'ac', 'bd', 'xd', 'jd', 'id', 'ud', 'qd', 'dd', 'vd', 'ad', 'md', 'cd']) {
   const im = new Image();
   im.onload = () => {
     let surf = Math.round(im.height * 0.2);
@@ -3025,13 +3027,17 @@ function drawPlatRich(p, sp, now) {
   }
   if (t === 'b') { ctx.fillStyle = sp === PLAT.bc ? `rgba(255,170,60,${0.16 + Math.sin(now * 5) * 0.07})` : sp === PLAT.bd ? `rgba(90,230,230,${0.16 + Math.sin(now * 5) * 0.07})` : `rgba(93,255,154,${0.16 + Math.sin(now * 5) * 0.07})`; ctx.beginPath(); ctx.ellipse(cx, p.y + 4, p.w / 2 + 10, 13, 0, 0, 7); ctx.fill(); }
   if (t === 'x') { ctx.fillStyle = `rgba(255,60,80,${0.12 + Math.sin(now * 6) * 0.05})`; ctx.beginPath(); ctx.ellipse(cx, p.y, p.w / 2 + 6, 12, 0, 0, 7); ctx.fill(); }
-  if (t === 'a') { const s = (now * 1.5) % 1; ctx.strokeStyle = sp === PLAT.ac ? `rgba(255,200,80,${0.6 * (1 - s)})` : `rgba(176,107,255,${0.6 * (1 - s)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, p.y + 5, p.w / 2 + s * 30, 8 + s * 14, 0, 0, 7); ctx.stroke(); }
-  const r = drawPlatSprite(p, sp, now, t === 'v' && p.dir < 0);
+  if (t === 'a') { const s = (now * 1.5) % 1; ctx.strokeStyle = sp === PLAT.ac ? `rgba(255,200,80,${0.6 * (1 - s)})` : sp === PLAT.ad ? `rgba(255,120,190,${0.6 * (1 - s)})` : `rgba(176,107,255,${0.6 * (1 - s)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, p.y + 5, p.w / 2 + s * 30, 8 + s * 14, 0, 0, 7); ctx.stroke(); }
+  const r = drawPlatSprite(p, sp, now, (t === 'v' && p.dir < 0) || (sp === PLAT.md && p.vx < 0));   // kaplumbağa gittiği yöne bakar
   const yc = r.top + r.dh * 0.5;
   switch (t) {
     case 'm': {                                            // dönen pervaneler
       if (sp === PLAT.mc) {                                // uçan halı: arkasında kum/altın parıltısı
         if (!S.reduced && Math.random() < 0.18) parts.push({ x: p.vx < 0 ? r.x0 + r.w : r.x0, y: r.top + r.dh * fx(0.2, 0.9), vx: -Math.sign(p.vx || 1) * fx(10, 40), vy: fx(-10, 20), g: 0, l: fx(.4, .8), c: pk(['#ffd36b', '#ffe9a8', '#f4c27a']) });
+        break;
+      }
+      if (sp === PLAT.md) {                                // kaplumbağa: pervane yok, arkasında kabarcık
+        if (!S.reduced && Math.random() < 0.08) parts.push({ x: p.vx < 0 ? r.x0 + r.w : r.x0, y: r.top + r.dh * fx(0.3, 0.8), vx: -Math.sign(p.vx || 1) * fx(5, 20), vy: fx(-30, -10), g: 0, l: fx(.5, .9), c: pk(['#bff4ff', '#e6fbff']) });
         break;
       }
       ctx.fillStyle = 'rgba(255,255,255,.35)';
