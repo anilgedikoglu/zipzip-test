@@ -2772,7 +2772,7 @@ function fgLoad(wid) {
   FG.w = wid; FG.list = []; FG.salt = Object.keys(FG_N).indexOf(wid) + 1;
   const n = FG_N[wid] || 0, gen = ++FG.gen;                // nesil: A→B→A'da eski A yüklemesi yeni listeye yazmasın
   for (let k = 0; k < n; k++) {
-    const im = new Image(), slot = k, src = `fg/${wid}${k ? k : ''}.png?v=2`;   // v: görseller değişince artır (tarayıcı önbelleği eskiyi göstermesin)
+    const im = new Image(), slot = k, src = `fg/${wid}${k ? k : ''}.png?v=3`;   // v: görseller değişince artır (tarayıcı önbelleği eskiyi göstermesin)
     let tries = 0;
     im.onerror = () => { if (FG.gen === gen && ++tries <= 2) setTimeout(() => { if (FG.gen === gen) im.src = src + '&r=' + tries; }, 1500 * tries); };
     im.onload = () => {                                   // bir kez koyulaştırılıp yumuşatılmış kopya (her karede filtre yok)
