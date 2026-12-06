@@ -1631,7 +1631,10 @@ function fishStomp(f) {
 // çarpma: top aşağı savrulur (ölmez), balık kaçar
 function fishBump(f) {
   f.hit = 0.6; fishCD = 0.5; fishSave = 2.2;
-  P.stick = 0; P.stand = null; P.vy = Math.max(P.vy, 0) + 420; P.mx += f.vx * 0.9; if (standOn()) P.vax += f.vx * 0.6; chain = 0;
+  // Codex: sapanda platformda dururken aşağı itiş aynı adımda yeniden iniş olup kayboluyordu; duran top yukarı-yana savrulur
+  if (P.stand) { P.stand = null; P.vy = -300; P.vax += f.vx * 0.8; }
+  else { P.vy = Math.max(P.vy, 0) + 420; if (standOn()) P.vax += f.vx * 0.6; }
+  P.stick = 0; P.mx += f.vx * 0.9; chain = 0;
   P.sq = Math.max(P.sq, 0.35);
   SFX.bonk(); buzz(25); shake(3); mood('sad', 1);
   burst(P.x, P.y, '#bfe8ff', 8);
@@ -2875,7 +2878,8 @@ function drawFG(real) {
   if (once && !FG.pick) fgRunPick();
   const i0 = Math.max(1, Math.floor((base - H) / SP)), i1 = Math.floor((base + 2 * H) / SP);
   for (let i = i0; i <= i1; i++) {
-    if (once ? i === 2 && FG.one : hsh(i >> 1, 1) < 0.2) continue;   // ara ara boşluk: sol+sağ çifti birlikte atlanır, sıra hep sol-sağ
+    if (once && i > (FG.one ? 1 : 2)) break;                             // Codex: kısa ekranda da en çok 1-2 obje
+    if (!once && hsh(i >> 1, 1) < 0.2) continue;   // ara ara boşluk: sol+sağ çifti birlikte atlanır, sıra hep sol-sağ
     // 6 Ara (istek): 750 m üstü uzay; yanlardaki 2.5D objeler orada çıkmaz (obje ekran ortasına geldiğinde kameranın yüksekliği)
     if (((i * SP + H / 2) / PAR - 0.42 * H) / PX_PER_M > (once || FG_TOP_W[WORLD.id] || FG_TOP_M)) break;
     const im = FG.list[once ? FG.pick.filter(k => k < n)[i % n] : fgPerm(Math.floor(i / n), n)[i % n]]; if (!im) continue;
