@@ -1632,7 +1632,10 @@ function fishStomp(f) {
 function fishBump(f) {
   f.hit = 0.6; fishCD = 0.5; fishSave = 2.2;
   // Codex: sapanda platformda dururken aşağı itiş aynı adımda yeniden iniş olup kayboluyordu; duran top yukarı-yana savrulur
-  if (P.stand) { P.stand = null; P.vy = -300; P.vax += f.vx * 0.8; }
+  if (P.stand) {   // Codex 2. tur: savrulma aynı platformda biter (0,4 sn uçuş), kenardan düşüp ölmez
+    const sp = P.stand, tf = 2 * 300 / G; P.stand = null; P.vy = -300;
+    P.vax = Math.max((sp.x + 8 - P.x) / tf, Math.min((sp.x + sp.w - 8 - P.x) / tf, P.vax + f.vx * 0.8));
+  }
   else { P.vy = Math.max(P.vy, 0) + 420; if (standOn()) P.vax += f.vx * 0.6; }
   P.stick = 0; P.mx += f.vx * 0.9; chain = 0;
   P.sq = Math.max(P.sq, 0.35);
