@@ -2761,6 +2761,9 @@ function drawStack(c, face, off) {
    aralarında geniş boşluk. Bölüm = havuz uzunluğu kadar yuva; her bölüm havuzun tohumlu karışık sırasıdır (her obje
    bölümde tam bir kez), bölüm sınırında aynı obje art arda gelmez. Yalnız seçili dünyanın görselleri bellekte tutulur. */
 const FG_N = { orman: 11, col: 13, deniz: 13, sehir: 12 };
+// 6 Ara (istek): havada duran düz tabanlı objeler yerine solda kısa kaya duvarından çıkan, altı sivrilen çıkıntılar.
+// Bunlar kırpılmadan (yalnız duvarın bir kısmı ekran dışında) daha küçük çizilir; diğerleri kenardan çıkan dal gibi kırpılır.
+const FG_LEDGE = { deniz: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], col: [1, 3, 6, 7, 8, 9, 10, 11, 12] };
 const FG = { w: '', list: [], salt: 0, gen: 0 };
 function fgLoad(wid) {
   if (FG.w === wid) return;
@@ -2778,6 +2781,7 @@ function fgLoad(wid) {
       try { x.filter = 'blur(1.2px)'; } catch {}
       x.drawImage(im, 0, 0, c.width, c.height); x.filter = 'none';
       x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,10,34,.3)'; x.fillRect(0, 0, c.width, c.height);
+      c.ledge = (FG_LEDGE[wid] || []).includes(slot);
       FG.list[slot] = c;
     };
     im.src = src;
@@ -2820,9 +2824,9 @@ function drawFG(real) {
     if (((i * SP + H / 2) / PAR - 0.42 * H) / PX_PER_M > FG_TOP_M) break;
     const im = FG.list[fgPerm(Math.floor(i / n), n)[i % n]]; if (!im) continue;
     const left = i % 2 === 0;                                          // bir sol bir sağ
-    let w = W * (0.74 + 0.16 * hsh(i, 3)), h = w * im.height / im.width;
+    let w = W * (im.ledge ? 0.54 + 0.1 * hsh(i, 3) : 0.74 + 0.16 * hsh(i, 3)), h = w * im.height / im.width;
     if (h > H * 0.36) { h = H * 0.36; w = h * im.width / im.height; }
-    const vis = Math.min(w, W * (0.3 + 0.1 * hsh(i, 4))), y = base - i * SP + SP * 0.08 * (hsh(i, 5) - 0.5);
+    const vis = im.ledge ? w * 0.9 : Math.min(w, W * (0.3 + 0.1 * hsh(i, 4))), y = base - i * SP + SP * 0.08 * (hsh(i, 5) - 0.5);
     if (y < -h || y > H + h) continue;
     const sway = S.reduced ? 0 : 0.03 * Math.sin(now * 1.05 + i * 1.7) + 0.012 * Math.sin(now * 2.6 + i * 3.1);
     ctx.save(); ctx.globalAlpha = 0.94;
@@ -4297,7 +4301,7 @@ const LOGO = (() => {
 window.__zz = { LOGO, BG, FG, FG_N, get HD() { return HD; }, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
   get meters() { return Math.floor(-maxY / PX_PER_M); }, get coins() { return coins; }, set coins(v) { coins = v; },
   get chain() { return chain; }, get perfects() { return perfects; }, get items() { return items; },
-  bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, setWorld, get WORLD() { return WORLD; }, prismTurn, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, sim(n) { for (let i = 0; i < n; i++) step(1 / 120); }, get parts() { return parts; }, start, openShop, openUpgrade, onTap, collect, applyUpgrade, get pows() { return pows; }, addPow, PRISM, BODY, mood, impact, get camY() { return camY; }, endRun, cfg(md, g, my) { if (md) { mode = md; GOALM = g; } if (my != null) maxY = my; }, get S() { return S; }, get hurtT() { return hurtT; }, set hurtT(v) { hurtT = v; }, get dropSt() { return dropSt; }, get CA() { return CA; }, drawBody, CHARS, get R() { return R; } };
+  bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, fgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); const st = state; state = 'play'; drawFG(FGC.last); state = st; }, setWorld, get WORLD() { return WORLD; }, prismTurn, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, sim(n) { for (let i = 0; i < n; i++) step(1 / 120); }, get parts() { return parts; }, start, openShop, openUpgrade, onTap, collect, applyUpgrade, get pows() { return pows; }, addPow, PRISM, BODY, mood, impact, get camY() { return camY; }, endRun, cfg(md, g, my) { if (md) { mode = md; GOALM = g; } if (my != null) maxY = my; }, get S() { return S; }, get hurtT() { return hurtT; }, set hurtT(v) { hurtT = v; }, get dropSt() { return dropSt; }, get CA() { return CA; }, drawBody, CHARS, get R() { return R; } };
 })();
 </script>
 </body>
