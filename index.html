@@ -2306,6 +2306,10 @@ function landFx(p, imp) {
         ring(x, y + 3, 52, '255,170,60'); ring(x, y + 3, 30, '255,230,180'); dust(4, 'rgba(225,190,130,.7)');
         sp(8, () => ({ k: 'spark', vx: fx(-50, 50), vy: fx(-520, -300), g: 300, l: fx(.3, .5), c: pk(['#ffb347', '#ffe0a0', '#ff8c3a']) })); break;
       }
+      if (WORLD.id === 'deniz') {                          // deniz kabuğu: turkuaz halka + kabarcıklar
+        ring(x, y + 3, 52, '90,230,230'); ring(x, y + 3, 30, '220,255,255');
+        sp(8, () => ({ k: 'spark', vx: fx(-50, 50), vy: fx(-520, -300), g: 300, l: fx(.3, .5), c: pk(['#7fe8e8', '#e0ffff', '#ffc8d8']) })); break;
+      }
       ring(x, y + 3, 52, '93,255,154'); ring(x, y + 3, 30, '200,255,220');
       sp(8, () => ({ k: 'spark', vx: fx(-50, 50), vy: fx(-520, -300), g: 300, l: fx(.3, .5), c: pk(['#5dff9a', '#c8ffd8', '#2fe07a']) })); break;
     case 'c': dust(3, 'rgba(200,150,100,.6)');
@@ -2395,8 +2399,8 @@ function drawPart(q) {
 // Platform görselleri (ChatGPT, game/plat/*.png): üç parçalı çizim (iki uç sabit, orta esner).
 // surf: görseldeki basılan yüzeyin satırı (saydamlıktan ölçülür) — top tam o çizgiye konar.
 const PLAT = {}, PLAT_K = 0.28;
-const WPLAT = { orman: { x: 'xo', p: 'po', s: 'so' }, col: { n: 'nc', p: 'pc', s: 'sc', m: 'mc', b: 'bc', x: 'xc', q: 'qc', i: 'ic', j: 'jc', u: 'uc', d: 'dc', v: 'vc', a: 'ac' }, deniz: { n: 'nd', p: 'pd', s: 'sd' } };   // 6 Ara: trambolin + dükkân da mekâna özel
-for (const k of [...'nbcmpiaxdvjuqs', 'xo', 'nc', 'nd', 'po', 'so', 'pc', 'sc', 'pd', 'sd', 'mc', 'bc', 'xc', 'qc', 'ic', 'jc', 'uc', 'dc', 'vc', 'ac']) {
+const WPLAT = { orman: { x: 'xo', p: 'po', s: 'so' }, col: { n: 'nc', p: 'pc', s: 'sc', m: 'mc', b: 'bc', x: 'xc', q: 'qc', i: 'ic', j: 'jc', u: 'uc', d: 'dc', v: 'vc', a: 'ac' }, deniz: { n: 'nd', p: 'pd', s: 'sd', b: 'bd' } };   // 6 Ara: trambolin + dükkân da mekâna özel
+for (const k of [...'nbcmpiaxdvjuqs', 'xo', 'nc', 'nd', 'po', 'so', 'pc', 'sc', 'pd', 'sd', 'mc', 'bc', 'xc', 'qc', 'ic', 'jc', 'uc', 'dc', 'vc', 'ac', 'bd']) {
   const im = new Image();
   im.onload = () => {
     let surf = Math.round(im.height * 0.2);
@@ -3015,7 +3019,7 @@ function drawPlatRich(p, sp, now) {
     g.addColorStop(0, `rgba(255,211,77,${0.38 + Math.sin(now * 4) * 0.1})`); g.addColorStop(1, 'rgba(255,211,77,0)');
     ctx.fillStyle = g; ctx.fillRect(cx - 70, p.y - 92, 140, 120);
   }
-  if (t === 'b') { ctx.fillStyle = sp === PLAT.bc ? `rgba(255,170,60,${0.16 + Math.sin(now * 5) * 0.07})` : `rgba(93,255,154,${0.16 + Math.sin(now * 5) * 0.07})`; ctx.beginPath(); ctx.ellipse(cx, p.y + 4, p.w / 2 + 10, 13, 0, 0, 7); ctx.fill(); }
+  if (t === 'b') { ctx.fillStyle = sp === PLAT.bc ? `rgba(255,170,60,${0.16 + Math.sin(now * 5) * 0.07})` : sp === PLAT.bd ? `rgba(90,230,230,${0.16 + Math.sin(now * 5) * 0.07})` : `rgba(93,255,154,${0.16 + Math.sin(now * 5) * 0.07})`; ctx.beginPath(); ctx.ellipse(cx, p.y + 4, p.w / 2 + 10, 13, 0, 0, 7); ctx.fill(); }
   if (t === 'x') { ctx.fillStyle = `rgba(255,60,80,${0.12 + Math.sin(now * 6) * 0.05})`; ctx.beginPath(); ctx.ellipse(cx, p.y, p.w / 2 + 6, 12, 0, 0, 7); ctx.fill(); }
   if (t === 'a') { const s = (now * 1.5) % 1; ctx.strokeStyle = sp === PLAT.ac ? `rgba(255,200,80,${0.6 * (1 - s)})` : `rgba(176,107,255,${0.6 * (1 - s)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, p.y + 5, p.w / 2 + s * 30, 8 + s * 14, 0, 0, 7); ctx.stroke(); }
   const r = drawPlatSprite(p, sp, now, t === 'v' && p.dir < 0);
