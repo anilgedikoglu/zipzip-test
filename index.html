@@ -829,7 +829,7 @@ const TX = {
     title1: 'Çatı Katı Kaşifi', title2: 'Bulut Avcısı', title3: 'Yörünge Gezgini', title4: 'Yıldız Tozu', title5: 'Gezegen Atlayan',
     pt_n: 'Taş', pt_b: 'Hızlandırıcı', pt_c: 'Kırılgan', pt_m: 'Hareketli', pt_p: 'Yay', pt_i: 'Buz', pt_a: 'Mıknatıs',
     ptc_x: 'Kaktüs', ptc_d: 'Serap', ptc_q: 'Vaha', ptc_i: 'Tuz', ptc_j: 'Pekmez', ptc_u: 'Kum bulutu', ptc_v: 'Kum oluğu', ptc_a: 'Scarab', ptc_b: 'Davul', ptc_m: 'Uçan halı',
-    ptd_x: 'Deniz kestanesi', ptd_j: 'Denizanası', ptd_i: 'Kaygan yosun', ptd_u: 'Kabarcık', ptd_q: 'Sünger', ptd_d: 'Köpük', ptd_v: 'Akıntı', ptd_a: 'Deniz şakayığı', ptd_m: 'Kaplumbağa', ptd_c: 'Kırılgan mercan', ptd_b: 'Deniz kabuğu',
+    ptd_x: 'Deniz kestanesi', ptd_j: 'Denizanası', ptd_i: 'Kaygan yosun', ptd_u: 'Kabarcık', ptd_q: 'Sünger', ptd_d: 'Köpük', ptd_v: 'Akıntı', ptd_a: 'Deniz şakayığı', ptd_m: 'Kaplumbağa', ptd_c: 'Kırılgan mercan', ptd_b: 'Deniz kabuğu', ptd_p: 'Balon balığı',
     pt_x: 'Dikenli', pt_d: 'Kaybolan', pt_v: 'Yürüyen bant', pt_s: 'Dükkân', pt_g: 'Zemin', pt_j: 'Bal', pt_u: 'Bulut', pt_q: 'Su birikintisi'
   },
   en: {
@@ -897,7 +897,7 @@ const TX = {
     title1: 'Rooftop Explorer', title2: 'Cloud Hunter', title3: 'Orbit Wanderer', title4: 'Stardust', title5: 'Planet Hopper',
     pt_n: 'Stone', pt_b: 'Booster', pt_c: 'Fragile', pt_m: 'Moving', pt_p: 'Spring', pt_i: 'Ice', pt_a: 'Magnet',
     ptc_x: 'Cactus', ptc_d: 'Mirage', ptc_q: 'Oasis', ptc_i: 'Salt', ptc_j: 'Date syrup', ptc_u: 'Sand cloud', ptc_v: 'Sand chute', ptc_a: 'Scarab', ptc_b: 'Drum', ptc_m: 'Flying carpet',
-    ptd_x: 'Sea urchin', ptd_j: 'Jellyfish', ptd_i: 'Slick moss', ptd_u: 'Bubbles', ptd_q: 'Sponge', ptd_d: 'Sea foam', ptd_v: 'Current', ptd_a: 'Anemone', ptd_m: 'Sea turtle', ptd_c: 'Brittle coral', ptd_b: 'Seashell',
+    ptd_x: 'Sea urchin', ptd_j: 'Jellyfish', ptd_i: 'Slick moss', ptd_u: 'Bubbles', ptd_q: 'Sponge', ptd_d: 'Sea foam', ptd_v: 'Current', ptd_a: 'Anemone', ptd_m: 'Sea turtle', ptd_c: 'Brittle coral', ptd_b: 'Seashell', ptd_p: 'Pufferfish',
     pt_x: 'Spiked', pt_d: 'Vanishing', pt_v: 'Conveyor', pt_s: 'Shop', pt_g: 'Ground', pt_j: 'Honey', pt_u: 'Cloud', pt_q: 'Puddle'
   }
 };
@@ -2200,7 +2200,7 @@ function stepVertical(dt) {
   genUpTo(camY - 60);
   plats = plats.filter(p => p.y < camY + H + 120);
   // yeni platform türü ilk kez görününce kısa tanıtım (yalnız bir kez, kayıtlı)
-  for (const p of plats) if (TYPE_W[p.type] && p.y > camY + 40 && !S.seenT.includes(p.type)) { S.seenT.push(p.type); save(); banner(t('newPlat', { s: t((WORLD.id === 'col' && 'xdqijuvabm'.includes(p.type) ? 'ptc_' : WORLD.id === 'deniz' && 'xjiuqdvamcb'.includes(p.type) ? 'ptd_' : 'pt_') + p.type) })); break; }
+  for (const p of plats) if (TYPE_W[p.type] && p.y > camY + 40 && !S.seenT.includes(p.type)) { S.seenT.push(p.type); save(); banner(t('newPlat', { s: t((WORLD.id === 'col' && 'xdqijuvabm'.includes(p.type) ? 'ptc_' : WORLD.id === 'deniz' && 'xjiuqdvamcbp'.includes(p.type) ? 'ptd_' : 'pt_') + p.type) })); break; }
 
   // iz, parçacık, yazı, dalga, hayalet kaydı
   const tl = 12 + Math.min(16, chain * 3);
@@ -2414,7 +2414,7 @@ for (const k of [...'nbcmpiaxdvjuqs', 'xo', 'nc', 'nd', 'po', 'so', 'pc', 'sc', 
     } catch {}
     PLAT[k] = { im, surf, k: Math.max(PLAT_K, 15 / im.height) };   // ince görseller (çöl) en az 15 px kalınlıkta çizilir
   };
-  im.src = `plat/${k}.png`;
+  im.src = `plat/${k}.png?v=2`;   // v: platform görselleri değişince artır (önbellek)
 }
 // dikey duvar: ChatGPT tuğla sütunu (plat/w.png, tools/make_wall.py). Başlık + taban sabit, tuğla gövde kırpılarak uzar.
 const WALL = new Image(); WALL.src = 'plat/w.png';
@@ -2464,6 +2464,13 @@ function draw3(c, im, cap, k, x0, top, w, dh) {
 }
 function drawPlatSprite(p, sp, now, flip) {
   if (sp === PLAT.mc) return drawCarpet(p, sp, now);
+  if (sp === PLAT.pd) {                                   // balon balığı: karakter, parçalanmaz; oranı korunarak bütün ölçeklenir
+    const im = sp.im, w = Math.round(p.w + 8), sc = w / im.width, dh = im.height * sc, x0 = Math.round(p.x - 4);
+    const top = p.y - sp.surf * sc + (p.squish || 0) * 2.5;
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x0 + w / 2, top + dh + 1.5, w * 0.42, 3, 0, 0, 7); ctx.fill();
+    ctx.drawImage(im, x0, top, w, dh);
+    return { top, dh, x0, w };
+  }
   const im = sp.im, sw = im.width, sh = im.height, k = sp.k;
   const w = Math.round(p.w + 6), x0 = Math.round(p.x - 3), dh = sh * k;
   const cap = Math.min(sw * 0.24, w / 2 / k), capD = Math.round(cap * k);
