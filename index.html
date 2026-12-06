@@ -775,7 +775,7 @@ const TX = {
     ss_pound: 'Dikenleri ez', ss_flick: 'Havada fırla', ss_cling: 'Duvara yapış', ss_echo: 'Şok dalgası',
     ss_heal: '+300 can', ss_pshield: 'Sonraki tura',
     store: 'Mağaza', ch_top: 'Hoptop', ch_damla: 'Damla', ch_jole: 'Jöle', ch_yildiz: 'Yıldız', ch_bulut: 'Pofuduk', ch_cilek: 'Çilek', ch_ahtapot: 'Ahtapot', ch_buz: 'Buzi', ch_kaktus: 'Kaktüs', choose: 'Seç', chosen: 'Seçili', needCoins: '{n} eksik',
-    tapStart: 'Başlamak için dokun', tabPlay: 'Oyna', navDuel: 'Düello', dSend: 'Davet et', dOnline: 'Çevrimiçi', dPh: 'Takma ad yaz…', dIn: 'çevrimiçi', dRace: 'Yarış', recent: 'Son 10 tırmanış', recentNone: 'Birkaç tırmanıştan sonra grafiğin burada görünecek.', slingHint: 'Geri çek, bırak: zıpla!', popped: 'Patladın!', u_magnet: 'Uzun kol', u_magnet_d: 'Altınları daha uzaktan toplarsın', u_cdr: 'Uzun güçler', u_cdr_d: 'Güçler %25 daha uzun sürer',
+    tapStart: 'Başlamak için dokun', tabPlay: 'Oyna', navDuel: 'Düello', dSend: 'Davet et', dOnline: 'Çevrimiçi', dPh: 'Takma ad yaz…', dIn: 'çevrimiçi', dRace: 'Yarış', recent: 'Son 10 tırmanış', recentNone: 'Birkaç tırmanıştan sonra grafiğin burada görünecek.', slingHint: 'Geri çek, bırak: zıpla!', holdHint: 'Basılı tut, bırak: zıpla!', popped: 'Patladın!', u_magnet: 'Uzun kol', u_magnet_d: 'Altınları daha uzaktan toplarsın', u_cdr: 'Uzun güçler', u_cdr_d: 'Güçler %25 daha uzun sürer',
     paused: 'Duraklatıldı', resume: 'Devam', restart: 'Baştan', retire: 'Turu bitir', toMenu: 'Ana menü',
     quitQ: 'Çıkmak istiyor musun?', quitNote: 'Rekora sayılmaz, topladığın altın kasada kalır.', no: 'Vazgeç', yesQuit: 'Çık',
     shop: 'Dükkân', leaveShop: 'Devam et', coins: '● {n} altın', buy: 'Al', owned: 'Takılı', full: 'Yer yok', bought: 'Alındı',
@@ -842,7 +842,7 @@ const TX = {
     ss_pound: 'Smash spikes', ss_flick: 'Mid-air boost', ss_cling: 'Stick to walls', ss_echo: 'Shockwave',
     ss_heal: '+300 HP', ss_pshield: 'For next run',
     store: 'Store', ch_top: 'Hoptop', ch_damla: 'Droplet', ch_jole: 'Jelly', ch_yildiz: 'Star', ch_bulut: 'Puff', ch_cilek: 'Berry', ch_ahtapot: 'Octo', ch_buz: 'Icy', ch_kaktus: 'Cactus', choose: 'Select', chosen: 'Selected', needCoins: '{n} short',
-    tapStart: 'Tap to start', tabPlay: 'Play', navDuel: 'Duel', dSend: 'Invite', dOnline: 'Online', dPh: 'Type a nickname…', dIn: 'online', dRace: 'Race', recent: 'Last 10 climbs', recentNone: 'Your chart shows up here after a few climbs.', slingHint: 'Pull back, let go: jump!', popped: 'Popped!', u_magnet: 'Long reach', u_magnet_d: 'Collect coins from further away', u_cdr: 'Lasting powers', u_cdr_d: 'Powers last 25% longer',
+    tapStart: 'Tap to start', tabPlay: 'Play', navDuel: 'Duel', dSend: 'Invite', dOnline: 'Online', dPh: 'Type a nickname…', dIn: 'online', dRace: 'Race', recent: 'Last 10 climbs', recentNone: 'Your chart shows up here after a few climbs.', slingHint: 'Pull back, let go: jump!', holdHint: 'Hold, let go: jump!', popped: 'Popped!', u_magnet: 'Long reach', u_magnet_d: 'Collect coins from further away', u_cdr: 'Lasting powers', u_cdr_d: 'Powers last 25% longer',
     paused: 'Paused', resume: 'Resume', restart: 'Restart', retire: 'End run', toMenu: 'Main menu',
     quitQ: 'Quit this run?', quitNote: "It won't count as a record, but your gold is kept.", no: 'Never mind', yesQuit: 'Quit',
     shop: 'Shop', leaveShop: 'Keep going', coins: '● {n} coins', buy: 'Buy', owned: 'Equipped', full: 'No slot', bought: 'Bought',
@@ -1746,7 +1746,7 @@ const drags = new Map();
 const keys = {};
 let steerId = null;
 const TX_GAP = 100;                                   // hedef toptan en çok bu kadar önde (px)
-function dropDrags() { for (const id of drags.keys()) { try { game.releasePointerCapture(id); } catch (_) {} } drags.clear(); steerId = null; SL.id = null; }
+function dropDrags() { for (const id of drags.keys()) { try { game.releasePointerCapture(id); } catch (_) {} } drags.clear(); steerId = null; SL.id = null; HD.id = null; }
 game.addEventListener('pointerdown', e => {
   if (e.target.closest('button,input,label,#tabbar')) return;
   const now = performance.now();
@@ -1756,12 +1756,14 @@ game.addEventListener('pointerdown', e => {
   // 6 Ara (istek: "kontrolleri bazen algılamıyor"; Codex): dokunuş parmak BASILDIĞI an değerlendirilir. Eskiden kaldırınca
   // bakılıyordu: inişten 50 ms önce basıp 180 ms tutunca coyote/tampon penceresi kaçıyordu; 220 ms / 12 px sınırları da kalktı.
   if (state === 'play' && slingOn()) { if (SL.id == null) { SL.id = e.pointerId; SL.x0 = SL.x1 = e.clientX; SL.y0 = SL.y1 = e.clientY; } }
+  else if ((state === 'play' || state === 'count') && holdOn()) holdStart(e.pointerId);   // geri sayımda basılıp oyunda bırakılabilir (Codex)
   else if (state === 'play') { onTap(); if (tapBuf === gt) drags.get(e.pointerId).buf = gt; }
 });
 const REV_PX = 6;                                     // yön dönüşü sayılması için uç noktadan geri gelme (CSS px)
 function dragMove(e) {
   const drag = drags.get(e.pointerId); if (!drag) return;
   if (slingOn() && (state === 'play' || state === 'count')) { if (e.pointerId === SL.id) { SL.x1 = e.clientX; SL.y1 = e.clientY; } return; }
+  if (holdOn() && (state === 'play' || state === 'count')) return;     // orman: kaydırma yok, yalnız bas-tut
   const dx = e.clientX - drag.lx; drag.lx = e.clientX; drag.moved += Math.abs(dx);
   drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
   const now = performance.now(); if (Math.abs(dx) >= 1) drag.mvT = now;
@@ -1815,6 +1817,7 @@ game.addEventListener('pointerup', e => {
     return;
   }
   if (e.pointerId === SL.id) slingRelease();
+  if (e.pointerId === HD.id) holdRelease();
   // oyunda dokunuş pointerdown'da, dalış dragMove'da işlenir
 });
 // Menü ekranlarında yatay kaydırma: Oyna / Mağaza / Rekorlar / Düello / Ayarlar arası (düğmenin üstünden başlasa da)
@@ -1830,8 +1833,8 @@ game.addEventListener('pointerup', e => {
     addEventListener('click', eat, true); addEventListener('pointerdown', off, true); setTimeout(off, 400);
   }
 }, true);
-game.addEventListener('pointercancel', e => { if (e.pointerId === SL.id) SL.id = null; drags.delete(e.pointerId); if (e.pointerId === steerId) steerHandoff(); });
-game.addEventListener('lostpointercapture', e => { if (e.pointerId === SL.id) SL.id = null; drags.delete(e.pointerId); if (e.pointerId === steerId) steerHandoff(); });
+game.addEventListener('pointercancel', e => { if (e.pointerId === SL.id) SL.id = null; if (e.pointerId === HD.id) HD.id = null; drags.delete(e.pointerId); if (e.pointerId === steerId) steerHandoff(); });
+game.addEventListener('lostpointercapture', e => { if (e.pointerId === SL.id) SL.id = null; if (e.pointerId === HD.id) holdRelease(); drags.delete(e.pointerId); if (e.pointerId === steerId) steerHandoff(); });
 addEventListener('keydown', e => {
   if (keys[e.key]) return;
   keys[e.key] = true;
@@ -1846,13 +1849,14 @@ addEventListener('keydown', e => {
       }
       return;
     }
+    if ((state === 'play' || state === 'count') && holdOn()) { holdStart('kb' + e.key); return; }
     onTap();
   }
   if (e.key === 'ArrowDown' && state === 'play' && gt - lastLandT > 0.08) P.vy = Math.max(P.vy, 950);
   if (P && (e.key === 'ArrowLeft' || e.key === 'a')) P.face = -1;
   if (P && (e.key === 'ArrowRight' || e.key === 'd')) P.face = 1;
 });
-addEventListener('keyup', e => { keys[e.key] = false; });
+addEventListener('keyup', e => { keys[e.key] = false; if (HD.id === 'kb' + e.key) holdRelease(); });
 
 /* ---- 6 Ara (istek): ÇÖLDE ANALOG (sapan) KONTROL ----
    Top kendi zıplamaz, bastığı yerde durur. Gidilecek yönün tersine çekilir: noktalı yay atlayışın yönünü ve
@@ -1861,6 +1865,8 @@ addEventListener('keyup', e => { keys[e.key] = false; });
 const SL = { id: null, x0: 0, y0: 0, x1: 0, y1: 0, used: false };
 const SL_PULL = 120, SL_MIN = 14, SL_VMAX = 805, SL_UP = 0.5;      // tam güç çekme (CSS px), en az çekme, en büyük hız, en düşük dikey bileşen (30°)
 const slingOn = () => WORLD.id === 'col' && state !== 'menu';
+const holdOn = () => WORLD.id === 'orman' && state !== 'menu';     // orman: bas-tut-bırak
+const standOn = () => (WORLD.id === 'col' || WORLD.id === 'orman') && state !== 'menu';   // top kendiliğinden zıplamaz
 function slingVel() {
   const px = (SL.x1 - SL.x0) / scale, py = (SL.y1 - SL.y0) / scale, len = Math.hypot(px, py);
   if (len < SL_MIN / scale) return null;
@@ -1869,8 +1875,8 @@ function slingVel() {
   const pw = Math.min(1, len / (SL_PULL / scale)), v = Math.min(880, SL_VMAX * Math.sqrt(jumpMul())) * (0.3 + 0.7 * pw);
   return { vx: ax * v, vy: ay * v, pw };
 }
-function slingPlant() {                                              // çölde koşu zeminde durarak başlar
-  if (!slingOn()) return;
+function slingPlant() {                                              // çölde/ormanda koşu zeminde durarak başlar
+  if (!standOn()) return; HD.id = null;
   const g = plats.find(p => p.type === 'g'); if (!g) return;
   P.stand = g; P.vy = 0; P.vax = 0; P.y = g.y - R; P.sq = 0;
 }
@@ -1884,8 +1890,16 @@ function slingRelease() {
 function slingH(dt) {
   P.px = P.x;
   const sp = P.stand;
-  if (sp) { if (sp.type === 'm') P.x += sp.vx * dt; else if (sp.type === 'v') P.x += sp.dir * 55 * dt; }
+  if (sp) { HD.fly = null; if (sp.type === 'm') P.x += sp.vx * dt; else if (sp.type === 'v') P.x += sp.dir * 55 * dt; }
   else {
+    // orman: seçilen hedefe uçuş boyunca yönelim. Hareketli/salınan platform ya da tüyün yavaş düşüşü iniş anını ve
+    // yerini değiştirir; kalan süre her karede o anki hız ve yerçekimiyle yeniden hesaplanır, yatay hız ona göre ayarlanır (Codex)
+    const f = HD.fly;
+    if (f && holdOn() && !f.broken && !f.gone && f.fade <= 0 && plats.includes(f)) {
+      const g = G * (hasPow('feather') && P.vy > 0 ? 0.75 : 1), dh = f.y - (P.y + R), vy = P.vy;
+      const disc = vy * vy + 2 * g * dh;
+      if (disc >= 0) { const tr = (-vy + Math.sqrt(disc)) / g; if (tr > 0.02) P.vax = Math.max(-HD_VXMAX, Math.min(HD_VXMAX, (f.x + f.w / 2 - P.x) / tr)); }
+    } else HD.fly = null;
     P.x += P.vax * dt;
     if (P.vy > 0) {                                                  // iniş yardımı: kenarı az kaçırana platforma doğru hafif çekim
       for (const p of plats) {
@@ -1903,7 +1917,68 @@ function slingH(dt) {
   if (P.x < -R) { P.x += W + 2 * R; P.tx = P.x; prismTurn(-1); }
   if (P.x > W + R) { P.x -= W + 2 * R; P.tx = P.x; prismTurn(1); }
 }
+/* ---- 6 Ara (istek): ORMANDA BAS-TUT-BIRAK (Hooop/Hopla'nın kontrolü) ----
+   Top platformda durur. Parmak basılı kaldıkça güç dolar (olay zaman damgasından, kare saymadan); ne kadar uzun
+   tutulursa o kadar yükseğe gider. Hedef otomatik: o anki güçle varılabilen EN YÜKSEK platform seçilir, üstünde
+   halka belirir; bırakınca top ona doğru, merkezine inecek yatay hızla fırlar. Kısa basış alçak hedef, uzun basış
+   yüksek hedef: beceri doğru anda bırakmak. Hiç hedef yoksa yerinde zıplar. */
+const HD = { id: null, t0: 0, used: false, tgt: null, c: 0, fly: null };
+const HD_MIN = 0.06, HD_FULL = 1.15, HD_HMIN = 44, HD_HMAX = 250, HD_VXMAX = 640;
+function holdStart(id) { if (HD.id == null && P.stand) { HD.id = id; HD.t0 = performance.now(); } }
+function holdCharge() { return HD.id == null ? 0 : Math.max(0, Math.min(1, ((performance.now() - HD.t0) / 1000 - HD_MIN) / (HD_FULL - HD_MIN))); }
+function holdPlan(c) {
+  const h = (HD_HMIN + (HD_HMAX * jumpMul() - HD_HMIN) * c), vy = Math.sqrt(2 * G * h), foot = P.y + R;
+  let best = null, bh = -Infinity, bdx = Infinity;
+  for (const p of plats) {
+    if (p === P.stand || p.type === 'w' || p.type === 'g' || p.type === 'x' || p.broken || p.gone || p.fade > 0) continue;   // dikenli hedef seçilmez
+    const dh = foot - p.y; if (dh < 14 || dh > h - 6) continue;             // yalnız yukarıdakiler, tepe noktasının altı
+    const t = (vy + Math.sqrt(vy * vy - 2 * G * dh)) / G;                    // inişte o yüksekliğe varış süresi
+    const cx = p.x + p.w / 2 + (p.type === 'm' ? p.vx * t : 0), dx = cx - P.x;
+    if (Math.abs(dx) / t > HD_VXMAX) continue;
+    if (dh > bh + 4 || (Math.abs(dh - bh) <= 4 && Math.abs(dx) < bdx)) { best = { p, t, dx }; bh = dh; bdx = Math.abs(dx); }
+  }
+  return { vy, vx: best ? best.dx / best.t : 0, p: best && best.p, h };
+}
+function holdRelease() {
+  const id = HD.id; if (id == null) return;
+  const c = holdCharge(); HD.id = null; HD.tgt = null;
+  if (!P.stand || state !== 'play' || !holdOn()) return;
+  const pl = holdPlan(c);
+  P.stand = null; P.vy = -pl.vy; P.vax = pl.vx; if (pl.vx) P.face = pl.vx < 0 ? -1 : 1; HD.used = true; HD.fly = pl.p;
+  P.sq = 0.35 + c * 0.2; impact(-pl.vx / 900, 1, 0.4 + c * 0.4); SFX.spring(); haptic(c > 0.8 ? 'medium' : 'light');
+  burst(P.x, P.y + R, '#7fcf5a', 4 + Math.round(c * 7));
+}
+function drawHold(now) {
+  if (!holdOn() || state !== 'play' || !P.stand) return;
+  if (HD.id != null) {
+    const c = holdCharge(), pl = holdPlan(c); HD.tgt = pl.p; HD.c = c;
+    const full = c >= 1, tr = full ? Math.sin(now * 60) * 1.2 : 0;        // tam güçte titrer
+    ctx.lineWidth = 4; ctx.lineCap = 'round';                              // topun çevresinde dolan güç halkası
+    ctx.strokeStyle = 'rgba(20,10,40,.55)'; ctx.beginPath(); ctx.arc(P.x + tr, P.y, R + 7, 0, 7); ctx.stroke();
+    ctx.strokeStyle = full ? '#ff6b4a' : c > 0.66 ? '#ffd34d' : '#9dff7a';
+    ctx.beginPath(); ctx.arc(P.x + tr, P.y, R + 7, -Math.PI / 2, -Math.PI / 2 + c * Math.PI * 2); ctx.stroke();
+    if (pl.p) {                                                             // seçilen hedef: nabız atan halka + noktalı yay
+      const p = pl.p, cx = p.x + p.w / 2, k = 0.5 + 0.5 * Math.sin(now * 9);
+      ctx.strokeStyle = `rgba(255,230,120,${0.55 + 0.4 * k})`; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(cx, p.y + 2, p.w / 2 + 6 + k * 3, 9 + k * 2, 0, 0, 7); ctx.stroke();
+      let x = P.x, y = P.y, vx = pl.vx, vy = -pl.vy; const st = 0.045;
+      for (let i = 1; i <= 26; i++) {
+        x += vx * st; vy += G * st; y += vy * st; if (vy > 0 && y + R > p.y) break;
+        if (i % 2) continue;
+        ctx.globalAlpha = 0.85 - i * 0.022; ctx.fillStyle = '#1b1433'; ctx.beginPath(); ctx.arc(x, y, 3.6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fff6d2'; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  } else if (!HD.used) {                                                   // ilk atlayışa kadar ipucu
+    ctx.globalAlpha = 0.65 + 0.35 * Math.sin(now * 4); ctx.font = '800 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(20,10,40,.9)'; const ty = P.y - R - 30;
+    ctx.strokeText(t('holdHint'), P.x, ty); ctx.fillStyle = '#9dff7a'; ctx.fillText(t('holdHint'), P.x, ty);
+    ctx.globalAlpha = 1;
+  }
+}
 function drawSling(now) {
+  drawHold(now);
   if (!slingOn() || state !== 'play') return;
   if (SL.id != null && P.stand) {
     const v = slingVel();
@@ -2029,7 +2104,7 @@ function step(dt) {
 }
 // yatay: hedef takibi + momentum (buz, bant, atılma)
 function hStep(dt) {
-  if (slingOn()) return slingH(dt);
+  if (standOn()) return slingH(dt);
   const k = (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0);
   P.tx += k * 420 * dt + P.mx * dt;
   P.mx *= Math.exp(-dt * (P.onIce ? 0.9 : 2.6));
@@ -2044,7 +2119,7 @@ function hStep(dt) {
 function stepVertical(dt) {
   if (P.stand) {                                             // sapan: platformda duruş; platform kaybolur/kayarsa düşer
     const sp = P.stand;
-    if (!slingOn() || sp.broken || sp.gone || sp.fade > 0 || sp.y > camY + H - 2 || !plats.includes(sp) || P.x < sp.x - R * 0.7 || P.x > sp.x + sp.w + R * 0.7) { P.stand = null; P.vy = 30; P.vax *= 0.3; }
+    if (!standOn() || sp.broken || sp.gone || sp.fade > 0 || sp.y > camY + H - 2 || !plats.includes(sp) || P.x < sp.x - R * 0.7 || P.x > sp.x + sp.w + R * 0.7) { P.stand = null; P.vy = 30; P.vax *= 0.3; }
     else { P.vy = 0; P.y = sp.y - R; }
   }
   // dikey
@@ -2194,8 +2269,8 @@ function land(p) {
   bounces++; runTypes[p.type] = (runTypes[p.type] || 0) + 1;
   if (hasPow('echo')) { const q = powOf('echo'); if (++q.k % 5 === 0) shockwave(P.x, p.y, 160, false); usePow('echo', 1); }
   if (hasPow('spring')) usePow('spring', 1);
-  // sapan (çöl): trambolin ve diken yine fırlatır; diğer her yerde top sekmeden, kaymadan indiği yerde durur
-  if (slingOn()) {
+  // sapan (çöl) / bas-tut (orman): trambolin ve diken yine fırlatır; diğer her yerde top sekmeden, kaymadan indiği yerde durur
+  if (standOn()) {
     if (ft === 'p' || ft === 'x' || stomped || p.broken || p.gone || p.fade > 0 || (p.type === 'c' && p.hp <= 0)) P.vax *= ft === 'p' ? 0.25 : 0.5;   // trambolin, diken, ezilen düşman, kırılan/kaybolan tahta: sekme korunur (Codex)
     else { P.stand = p; P.vy = 0; P.vax = 0; P.stick = 0; P.mx = 0; P.x = Math.max(p.x + 6, Math.min(p.x + p.w - 6, P.x)); if (p.type === 'g') P.x = Math.max(R, Math.min(W - R, P.x)); }
   }
@@ -3414,7 +3489,7 @@ function goPlay() {
   if (duel.inv) { duel.inv = null; renderPeers(); }
   mode = 'endless'; state = 'play'; windOn(true); bgLoDrop(); camIntro = 0.9;
   S.st.runs++; save();
-  if (slingOn()) { P.vy = Math.max(P.vy, 0); P.vax = 0; P.tx = P.x; haptic('light'); }   // çöl: top kendiliğinden zıplamaz, zemine iner
+  if (standOn()) { P.vy = Math.max(P.vy, 0); P.vax = 0; P.tx = P.x; haptic('light'); }   // çöl/orman: top kendiliğinden zıplamaz, zemine iner
   else { P.vy = -JUMP * 1.1; P.sq = 0.4; P.tx = P.x; SFX.spring(); haptic('medium'); burst(P.x, P.y + R, '#ffd34d', 12); impact(0, 1, 0.8); }
   const mn = $('menu'), hd = $('hud'), pb = $('pauseBtn');
   TAB.sync(null); mn.classList.add('go'); hd.style.display = pb.style.display = ''; hd.classList.add('enter'); pb.classList.add('enter');
@@ -4215,7 +4290,7 @@ const LOGO = (() => {
   requestAnimationFrame(frame);
   return { L, step };
 })();
-window.__zz = { LOGO, BG, FG, FG_N, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
+window.__zz = { LOGO, BG, FG, FG_N, get HD() { return HD; }, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
   get meters() { return Math.floor(-maxY / PX_PER_M); }, get coins() { return coins; }, set coins(v) { coins = v; },
   get chain() { return chain; }, get perfects() { return perfects; }, get items() { return items; },
   bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, setWorld, get WORLD() { return WORLD; }, prismTurn, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, sim(n) { for (let i = 0; i < n; i++) step(1 / 120); }, get parts() { return parts; }, start, openShop, openUpgrade, onTap, collect, applyUpgrade, get pows() { return pows; }, addPow, PRISM, BODY, mood, impact, get camY() { return camY; }, endRun, cfg(md, g, my) { if (md) { mode = md; GOALM = g; } if (my != null) maxY = my; }, get S() { return S; }, get hurtT() { return hurtT; }, set hurtT(v) { hurtT = v; }, get dropSt() { return dropSt; }, get CA() { return CA; }, drawBody, CHARS, get R() { return R; } };
