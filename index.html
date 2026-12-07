@@ -170,6 +170,11 @@
   .ovBadge { margin-top: 10px; padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; color: var(--ink);
     background: linear-gradient(180deg,#ffe27a,#ffc23d); box-shadow: 0 3px 10px rgba(255,190,50,.35); }
   .ovBadge:empty { display: none; }
+  /* 7 Ara (istek): oyun sonunda kasadaki toplam altın */
+  .ovCoins { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 14px 5px 6px; border-radius: 99px;
+    background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1.5px rgba(255,211,77,.55); font-weight: 900; font-size: 15px; color: #fff; }
+  .ovCoins img { width: 24px; height: 24px; }
+  .ovCoins em { font-style: normal; color: #ffd34d; font-size: 13px; }
   .ovProg { width: 100%; margin-top: 18px; }
   .ovProg[hidden] { display: none; }
   .ovBar { position: relative; height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px var(--line); }
@@ -634,6 +639,7 @@
       <h2 id="overTitle"></h2>
       <div class="ovBig" id="overBig"></div>
       <div class="ovBadge" id="overSub"></div>
+      <div class="ovCoins" id="overCoins"><img src="icons/coin.png" alt=""><b></b><em></em></div>
       <div class="ovProg" id="overProg"><div class="ovBar"><i></i><b></b></div><div class="ovCap"><span></span><span></span></div></div>
       <div class="ovTiles" id="overStats"></div>
       <div class="list" id="overList"></div>
@@ -642,7 +648,7 @@
         <div class="ovRow">
           <button class="ovTile" data-go="home"><img src="icons/ov_home.png" alt=""><span data-t="toMenu"></span></button>
           <button class="ovTile" data-go="share" id="shareBtn"><img src="icons/ov_share.png" alt=""><span data-t="share"></span></button>
-          <button class="ovTile" data-go="saveimg"><img src="icons/ov_save.png" alt=""><span data-t="ovSave"></span></button>
+          <button class="ovTile" data-go="ovstore"><img src="icons/shop.png" alt=""><span data-t="store"></span></button>
         </div>
       </div>
     </div>
@@ -3873,6 +3879,7 @@ function endRun(reason) {
   const best = recList()[0];
   const tiles = [[t('stScore'), score], win ? [t('stBest'), best ? fmt(best) : '—'] : [t('stTime'), fmt(elapsed)],
     [t('ovCombo'), bestCombo], [t('ovPerfect'), perfects]];
+  { const oc = $('overCoins'); oc.querySelector('b').textContent = nfmt(S.bank); oc.querySelector('em').textContent = coins > 0 ? '+' + nfmt(coins) : ''; }
   $('overStats').innerHTML = tiles.map(r => `<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   if (list) renderList($('overList'), list.slice(0, 5), me); else $('overList').innerHTML = '';
   $('shareBtn').querySelector('span').textContent = t('share');
@@ -4426,6 +4433,7 @@ document.addEventListener('click', e => {
   else if (go === 'leaveshop') { show(null); state = 'play'; windOn(true); }   // 1.2.1: sayaçsız, hemen devam
   else if (go === 'share') share();
   else if (go === 'saveimg') saveImage();
+  else if (go === 'ovstore') { bankRun(); menu(); $('tabbar').querySelector('[data-tab="1"]').click(); }   // 7 Ara: oyun sonundan mağazaya (karakter değiştirme)
   else if (go === 'records') { renderRecords(); show('records'); }
   else if (go === 'store') { renderStore(); show('storeScr'); }
   else if (go === 'settings') { syncSettings(); show('settings'); }
