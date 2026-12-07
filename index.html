@@ -85,6 +85,19 @@
   @keyframes cGo { 0% { opacity: 0; transform: scale(.4) translateY(30px); } 30% { opacity: 1; transform: scale(1.12) translateY(0); }
     100% { opacity: 0; transform: scale(1.5) translateY(-40px); } }
   body.reduced #count img { animation: none !important; }
+  /* 7 Ara (istek: "devam okunun yeşili az daha şeffaf, liquid glass gibi olsun"): go rozeti görsel değil, cam disk */
+  .glassGo { position: relative; width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 34% 28%, rgba(200,255,160,.5), rgba(90,220,60,.26) 48%, rgba(40,160,30,.38) 100%);
+    -webkit-backdrop-filter: blur(7px) saturate(1.7); backdrop-filter: blur(7px) saturate(1.7);
+    box-shadow: inset 0 0 0 1.5px rgba(225,255,205,.75), inset 0 3px 8px rgba(255,255,255,.55), inset 0 -14px 26px rgba(20,100,10,.35),
+      0 12px 26px rgba(0,0,0,.35); }
+  .glassGo::before { content: ''; position: absolute; left: 18%; top: 8%; width: 50%; height: 26%; border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0)); transform: rotate(-18deg); }
+  .glassGo::after { content: ''; position: absolute; right: 16%; bottom: 12%; width: 22%; height: 9%; border-radius: 50%;
+    background: rgba(255,255,255,.35); transform: rotate(-40deg); filter: blur(1px); }
+  .glassGo svg { width: 64%; height: 64%; filter: drop-shadow(0 3px 4px rgba(10,60,5,.35)); }
+  #count.go .glassGo { animation: cGo .6s cubic-bezier(.2,.8,.3,1) both; }
+  body.reduced #count .glassGo { animation: none !important; }
   .hint { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 86px); left: 0; right: 0; text-align: center;
     font-size: 13px; opacity: .75; pointer-events: none; padding: 0 20px; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
 
@@ -4229,6 +4242,10 @@ let countShown = 0, countTO = 0;
 function countBadge(k, cls) {
   const c = $('count'), im = COUNT_IMG[k];
   clearTimeout(countTO); c.className = ''; c.style.display = 'flex';
+  if (k === 'go') {                                   // cam disk + beyaz ok (CSS .glassGo)
+    c.innerHTML = '<div class="glassGo"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14 L84 48 L64 48 L64 84 L36 84 L36 48 L16 48 Z" fill="rgba(255,255,255,.92)" stroke="rgba(255,255,255,.6)" stroke-width="5" stroke-linejoin="round"/></svg></div>';
+    void c.offsetWidth; c.className = cls; return;
+  }
   if (im.complete && im.naturalWidth) { c.textContent = ''; const el = im.cloneNode(); el.alt = ''; c.appendChild(el); void c.offsetWidth; c.className = cls; }
   else c.textContent = k === 'go' ? '' : k.slice(1);
 }
