@@ -3105,10 +3105,8 @@ function drawPlatSprite(p, sp, now, flip) {
     const W0 = Math.round(p.mo.w0 + 6), c0 = Math.min(sw * 0.24, W0 / 2 / k), hw = w / 2;   // daralırken birbirinin altına kayar; doku hiç değişmez
     ctx.save(); ctx.beginPath(); ctx.rect(x0 - 2, top - 40, hw + 2, dh + 80); ctx.clip(); draw3(ctx, im, c0, k, x0, top, W0, dh); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.rect(x0 + hw, top - 40, hw + 2, dh + 80); ctx.clip(); draw3(ctx, im, c0, k, x0 + w - W0, top, W0, dh); ctx.restore();
-    const jx = x0 + hw, jy = top + sp.surf * k;            // ortada eklem: kızak bileziği (iki yarının buluştuğu yer doğal görünsün)
-    ctx.fillStyle = 'rgba(0,0,0,.28)'; rr(jx - 4, jy - 3, 9, dh * 0.62, 3); ctx.fill();
-    ctx.fillStyle = 'rgba(255,240,200,.85)'; rr(jx - 3, jy - 4, 6, dh * 0.6, 3); ctx.fill();
-    ctx.fillStyle = 'rgba(160,120,70,.9)'; ctx.fillRect(jx - 0.75, jy - 2, 1.5, dh * 0.52);
+    const jx = x0 + hw, jy = top + sp.surf * k;            // 7 Ara (istek: "hiç altına benzemiyor"): krem bilezik kaldırıldı, yalnız ince taş eki
+    ctx.fillStyle = 'rgba(30,20,40,.35)'; ctx.fillRect(jx - 0.75, jy, 1.5, dh * 0.55);
     return { top, dh, x0, w };
   }
   if (flip) { ctx.save(); ctx.translate(x0 * 2 + w, 0); ctx.scale(-1, 1); }
