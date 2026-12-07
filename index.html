@@ -826,7 +826,7 @@ const TX = {
     pw_echo: 'Yankı', pw_echo_s: '6 dalga', pw_echo_d: 'Yeni yüksekliğe her 3. inişte şok dalgası: dikenleri söker, altınları toplar, o zıplamayı güçlendirir.',
     pw_frost: 'Buz saati', pw_frost_s: '10 sn donma', pw_frost_d: 'Hareketli platformlar ve balıklar 10 saniye ağır çekime geçer, sen normal hızındasın.',
     pw_luck: 'Şanslı merkez', pw_luck_s: '5 tam isabet', pw_luck_d: 'Yeni yükseklikte platformun tam ortasına konarsan +3 altın.',
-    pw_crys: 'Kristal', pw_crys_s: '4 tahta', pw_crys_d: 'Kırılan tahta ya da cama konunca kırılmaz, sağlam kristale döner.',
+    pw_crys: 'Kristal', pw_crys_s: '4 kurtarma', pw_crys_d: 'Kırılan tahta, cam ya da kabarcığa konunca kırılmaz, sağlam kristale döner.',
     bullseye: 'Tam isabet! +{n}', crysOn: 'Kristal!',
     pw_heal: 'Can iksiri', pw_heal_s: '+300 can', pw_heal_d: '+300 can.', i_spring: 'Süper yay!', i_ring: 'Can simidi!', i_glue: 'Tutkal!',
     g_heal: 'Can iksiri', g_heal_d: '+300 can', g_pshield: 'Cep kalkanı', g_pshield_d: 'Sonraki tırmanışa kalkanla başla',
@@ -902,7 +902,7 @@ const TX = {
     pw_echo: 'Echo', pw_echo_s: '6 waves', pw_echo_d: 'Every 3rd landing at a new height sends a shockwave: clears spikes, grabs coins, boosts that jump.',
     pw_frost: 'Frost clock', pw_frost_s: '10 s freeze', pw_frost_d: 'Moving platforms and fish go slow-motion for 10 seconds; you stay at full speed.',
     pw_luck: 'Lucky center', pw_luck_s: '5 bullseyes', pw_luck_d: 'Land dead center of a platform at a new height for +3 coins.',
-    pw_crys: 'Crystal', pw_crys_s: '4 planks', pw_crys_d: 'Fragile planks and glass turn into solid crystal when you land.',
+    pw_crys: 'Crystal', pw_crys_s: '4 saves', pw_crys_d: 'Fragile planks, glass and bubbles turn into solid crystal when you land.',
     bullseye: 'Bullseye! +{n}', crysOn: 'Crystal!',
     pw_heal: 'Health potion', pw_heal_s: '+300 HP', pw_heal_d: '+300 HP.', i_spring: 'Super spring!', i_ring: 'Life ring!', i_glue: 'Glue!',
     g_heal: 'Health potion', g_heal_d: '+300 HP', g_pshield: 'Pocket shield', g_pshield_d: 'Start your next climb with a shield',
@@ -2233,7 +2233,8 @@ function stepVertical(dt) {
   } else if (!P.stand) {
     const fe = hasPow('feather') && P.vy > 0;                     // 7 Ara tüy: düşerken ivme ×0,4, hız en çok 260 (yumuşak frenle)
     P.vy += G * (fe ? 0.4 : 1) * dt;
-    if (fe) { if (P.vy > 260) P.vy += (260 - P.vy) * Math.min(1, dt * 8); if (P.vax) P.vax *= Math.exp(-dt * 1.2); }
+    if (fe) { if (P.vy > 260) P.vy = Math.max(260, P.vy - 2600 * dt);   // Codex oyun testi: oransal fren 328'de dengeleniyordu
+      if (P.vax) P.vax *= Math.exp(-dt * 1.2); }
   }
   P.y += P.vy * dt;
   P.peakY = Math.min(P.peakY, P.y);
@@ -2328,7 +2329,7 @@ function stepVertical(dt) {
 }
 
 function land(p) {
-  if (hasPow('crys') && (p.type === 'c' || p.type === 'd') && !p.broken && !(p.fade > 0)) {   // Kristal: kırılmadan sağlam olur
+  if (hasPow('crys') && (p.type === 'c' || p.type === 'd' || p.type === 'u') && !p.broken && !(p.fade > 0)) {   // Kristal: kırılmadan sağlam olur
     p.type = 'n'; p.crys = 1; usePow('crys', 1); popup(P.x, P.y - 26, t('crysOn'), '#c9a7ff'); SFX.skill(); ring(p.x + p.w / 2, p.y + 5, p.w * 0.7, '190,140,255');
   }
   const impact = P.vy, ft = p.type;
