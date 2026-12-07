@@ -31,7 +31,14 @@
   .cmeter.on { opacity: 1; }
   .cmeter i { display: block; height: 100%; background: #7fe0d0; }
   .coins { position: absolute; right: 60px; top: calc(env(safe-area-inset-top) + 32px); font-size: 14px; font-weight: 700; color: #ffd34d; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
-  #buffs { position: absolute; left: 14px; top: calc(env(safe-area-inset-top) + 62px); display: flex; flex-direction: column; gap: 5px; }
+  /* 7 Ara (istek): sonsuz modda skor solda etiketli, altında skor rekoru; ortada metre */
+  .scoreBox { position: absolute; left: 14px; top: calc(env(safe-area-inset-top) + 26px); text-align: left; line-height: 1.15; display: none; }
+  .hud.endless .scoreBox { display: block; }
+  .hud.endless #timer { display: none; }
+  .scoreBox b { display: block; font-size: 16px; font-weight: 800; color: #ffd34d; font-variant-numeric: tabular-nums; }
+  .scoreBox small { display: block; font-size: 11px; font-weight: 700; color: #fff; opacity: .8; font-variant-numeric: tabular-nums; }
+  .scoreBox, .scoreBox b, .scoreBox small { text-shadow: 0 0 1px rgba(20,10,40,.95), 0 0 2px rgba(20,10,40,.9), 0 1px 3px rgba(20,10,40,.85), 0 2px 6px rgba(0,0,0,.45); }
+  #buffs { position: absolute; left: 14px; top: calc(env(safe-area-inset-top) + 72px); display: flex; flex-direction: column; gap: 5px; }
   .buff { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border-radius: 99px; background: rgba(20,14,48,.55);
     font-size: 12.5px; font-weight: 900; font-variant-numeric: tabular-nums; transition: opacity .3s; }
   .buff img, .ico { width: 26px; height: 26px; object-fit: contain; }
@@ -375,7 +382,7 @@
   .recRow .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .mtop { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   /* 5 Ara (istek): harfler ayrı; birbirine çarparak sekerler, beklerken domino dalgası (JS: logoStep) */
-  .logo { width: min(86%, 340px); display: flex; align-items: flex-end; justify-content: center; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); padding-top: 14px; }
+  .logo { width: min(86%, 340px); display: flex; align-items: flex-end; justify-content: center; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); padding-top: max(14px, calc(25vh - 50px)); }   /* 7 Ara (istek): logo ekranın alttan 3/4 yüksekliğinde (ortası ~%25) */
   .logo img { display: block; height: auto; transform-origin: 50% 92%; will-change: transform; pointer-events: auto; -webkit-user-select: none; user-select: none; }
   .ttl { font-size: 12px; font-weight: 800; color: #ffe9a8; letter-spacing: .6px; text-shadow: 0 1px 4px #000; min-height: 0; }
   .chips { display: flex; gap: 8px; }
@@ -570,6 +577,7 @@
     <div class="combo" id="combo"></div>
     <div class="cmeter" id="cmeter"><i id="cbar"></i></div>
     <div class="coins"><img src="icons/coin.png" alt=""><span id="coins">0</span></div>
+    <div class="scoreBox"><b id="hudScore"></b><small id="hudBest"></small></div>
     <div id="buffs"></div>
   </div>
   <button id="pauseBtn" aria-label="pause">❚❚</button>
@@ -810,7 +818,7 @@ const TX = {
     sound: 'Ses', volume: 'Ses düzeyi', vibration: 'Titreşim', sensitivity: 'Hassasiyet', language: 'Dil',
     bigUi: 'Büyük arayüz', reduced: 'Az hareket', skin: 'Görünüm',
     on: 'Açık', off: 'Kapalı', resetRec: 'Rekorları sil', deleted: 'Silindi',
-    record: 'Rekor {v}', noRecord: 'Rekor —',
+    record: 'Rekor {v}', noRecord: 'Rekor —', hudScore: 'Skor', hudBest: 'Rekor',
     hint: 'Sağa-sola kaydır · inmeden hemen önce dokun: mükemmel zıplama · aşağı fırlat: dalış',
     fell: 'Düştün!', dead: 'Can bitti!', summit: 'Zirve! 🎉', retired: 'Bıraktın',
     newRec: 'Yeni rekor!', rankN: '{n}. sıradasın', left: '{m} m kalmıştı',
@@ -886,7 +894,7 @@ const TX = {
     sound: 'Sound', volume: 'Volume', vibration: 'Vibration', sensitivity: 'Sensitivity', language: 'Language',
     bigUi: 'Large UI', reduced: 'Reduced motion', skin: 'Look',
     on: 'On', off: 'Off', resetRec: 'Delete records', deleted: 'Deleted',
-    record: 'Best {v}', noRecord: 'Best —',
+    record: 'Best {v}', noRecord: 'Best —', hudScore: 'Score', hudBest: 'Best',
     hint: 'Slide left-right · tap just before landing: perfect bounce · flick down: dive',
     fell: 'You fell!', dead: 'Out of HP!', summit: 'Summit! 🎉', retired: 'Retired',
     newRec: 'New record!', rankN: 'You are #{n}', left: '{m} m to go',
@@ -1906,8 +1914,13 @@ function dropDrags() { for (const id of drags.keys()) { try { game.releasePointe
 game.addEventListener('pointerdown', e => {
   if (e.target.closest('button,input,label,#tabbar')) return;
   const now = performance.now();
-  drags.set(e.pointerId, { x: e.clientX, y: e.clientY, lx: e.clientX, t: now, moved: 0, far: 0, dir: 0, ext: e.clientX, mvT: now, dived: false });
-  if (steerId == null || !drags.has(steerId)) steerId = e.pointerId;
+  // 7 Ara (istek: "sağ-sol takılması yanmaya neden oluyor"; Codex dokunma testi 80/80 kayıp): çek-koy yaparken önceki parmak
+  // henüz kalkmamış (ya da kalkışı WebView'de hiç gelmemiş) olabilir. Eskiden yeni parmak, eskisi 80 ms durana dek
+  // yönlendiremiyor ve o sürede kaydırdığı hareket ÇÖPE gidiyordu. Artık son basan parmak hemen yönlendirir; 2 sn'dir
+  // kıpırdamayan bayat kayıtlar (kaçan pointerup) temizlenir.
+  for (const [id, d] of drags) if (now - d.mvT > 2000 && id !== HD.id) { if (id === SL.id) SL.id = null; drags.delete(id); try { game.releasePointerCapture(id); } catch (_) {} }
+  drags.set(e.pointerId, { x: e.clientX, y: e.clientY, lx: e.clientX, px: e.clientX, t: now, moved: 0, far: 0, dir: 0, ext: e.clientX, mvT: now, dived: false });
+  steerId = e.pointerId;
   try { game.setPointerCapture(e.pointerId); } catch (_) {}
   // 6 Ara (istek: "kontrolleri bazen algılamıyor"; Codex): dokunuş parmak BASILDIĞI an değerlendirilir. Eskiden kaldırınca
   // bakılıyordu: inişten 50 ms önce basıp 180 ms tutunca coyote/tampon penceresi kaçıyordu; 220 ms / 12 px sınırları da kalktı.
@@ -1920,13 +1933,14 @@ function dragMove(e) {
   const drag = drags.get(e.pointerId); if (!drag) return;
   if (slingOn() && (state === 'play' || state === 'count')) { if (e.pointerId === SL.id) { SL.x1 = e.clientX; SL.y1 = e.clientY; } return; }
   if (holdOn() && (state === 'play' || state === 'count')) return;     // orman: kaydırma yok, yalnız bas-tut
-  const dx = e.clientX - drag.lx; drag.lx = e.clientX; drag.moved += Math.abs(dx);
+  const step = e.clientX - drag.px; drag.px = e.clientX; drag.moved += Math.abs(step);
   drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
-  const now = performance.now(); if (Math.abs(dx) >= 1) drag.mvT = now;
-  // hareketsiz duran ilk parmak yönlendirmeyi kilitlemesin: ikinci parmak belirgin yatay kayınca devralır (Codex)
+  const now = performance.now(); if (Math.abs(step) >= 1) drag.mvT = now;
+  // yönlendirmeyen parmak belirgin yatay kayarsa, yönlendiren o an kıpırdamıyorsa (ya da hiç kaymamışsa) devralır.
+  // Devralınca bekleme süresince biriken yatay hareket de uygulanır (lx yalnız yönlendirirken ilerler; eskiden atılıyordu).
   if (e.pointerId !== steerId) {
-    const own = drags.get(steerId), hx = Math.abs(e.clientX - drag.x);
-    if (hx >= 8 && hx > Math.abs(e.clientY - drag.y) && (!own || now - own.mvT > 80)) { steerId = e.pointerId; drag.dir = 0; drag.ext = e.clientX; }
+    const own = drags.get(steerId), hx = Math.abs(e.clientX - drag.lx);
+    if (hx >= 8 && hx > Math.abs(e.clientY - drag.y) && (!own || own.moved < 3 || now - own.mvT > 40)) { steerId = e.pointerId; drag.dir = 0; drag.ext = drag.lx; }
   }
   // bu basışın kurduğu dokunuş tamponu: parmak belirgin kayarsa (yönlendirme/dalış) dokunuş sayılmaz (Codex 2. tur)
   if (drag.buf != null && drag.far > 14) { if (tapBuf === drag.buf) tapBuf = -9; drag.buf = null; }
@@ -1936,6 +1950,7 @@ function dragMove(e) {
     if (ddy > 55 && ddy > Math.abs(ddx) * 1.4 && gt - lastLandT > 0.08) { drag.dived = true; tapBuf = -9; P.vy = Math.max(P.vy, 950); burst(P.x, P.y - R, '#fff', 5); }
   }
   if (e.pointerId !== steerId) return;
+  const dx = e.clientX - drag.lx; drag.lx = e.clientX;
   if (!dx) return;
   if (state === 'play' || state === 'count') {
     const d = dx / scale * S.sens, sg = Math.sign(dx);
@@ -1955,7 +1970,8 @@ function dragMove(e) {
 }
 function steerHandoff() {                                          // yönlendiren parmak kalktı: kalan parmak devralır
   steerId = null;
-  for (const [id, d] of drags) { steerId = id; d.dir = 0; d.ext = d.lx; break; }
+  let last = null; for (const e of drags) last = e;              // en son basan kalan parmak
+  if (last) { const d = last[1]; steerId = last[0]; d.dir = 0; d.lx = d.ext = d.px; }
 }
 game.addEventListener('pointermove', e => {
   if (e.getCoalescedEvents && drags.has(e.pointerId)) { const ev = e.getCoalescedEvents(); if (ev.length > 1) { for (const c of ev) dragMove(c); return; } }
@@ -3804,6 +3820,8 @@ function hud(dt) {
   $('meters').textContent = m + ' m';
   $('bar').style.width = Math.min(100, m / GOALM * 100) + '%';
   $('timer').textContent = mode !== 'endless' ? fmt(elapsed) : score;
+  $('hud').classList.toggle('endless', mode === 'endless');
+  if (mode === 'endless') { $('hudScore').textContent = t('hudScore') + ': ' + nfmt(score); $('hudBest').textContent = t('hudBest') + ': ' + nfmt(Math.max(S.bestScore || 0, score)); }
   const rl = recList();
   $('best').textContent = mode !== 'endless' ? (rl[0] ? t('record', { v: fmt(rl[0]) }) : t('noRecord')) : t('record', { v: S.best + ' m' });
   const sm = scoreMult();
