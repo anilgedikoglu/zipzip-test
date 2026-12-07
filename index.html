@@ -2723,10 +2723,11 @@ function stepVertical(dt) {
 
   // eşyalar (mıknatıs / çekim alanı)
   const mg = hasPow('magnet');                       // 7 Ara: altın 230 px / 700 px/sn (+Uzun kol), eşya 170 px
+  const mp = P.magT > 0; if (mp) P.magT -= dt;       // 7 Ara (istek: "üzerine zıplayınca bir şey olmuyor"): mıknatıs taşına inince 0,8 sn yakındaki altınlar uçar
   for (const it of items) {
     if (it.on && !it.on.broken) { it.x += (it.on.x + it.on.w / 2 - it.x) * Math.min(1, dt * 20); if (it.on.mdy) it.y += it.on.mdy; }
     const dx = P.x - it.x, dy = P.y - it.y, d = Math.hypot(dx, dy) || 1, cn = it.type === 'coin';
-    const pull = cn ? (mg ? 230 + (upg.pull ? 30 : 0) : upg.pull) : mg ? 170 : 0, ps = cn ? (mg ? 700 : 500) : 440;
+    const pull = cn ? (mp ? 420 : mg ? 230 + (upg.pull ? 30 : 0) : upg.pull) : mg ? 170 : 0, ps = cn ? (mp ? 950 : mg ? 700 : 500) : 440;
     if (pull && d < pull) { it.on = null; it.x += dx / d * ps * dt; it.y += dy / d * ps * dt; }
     if (d < R + 13 + upg.reach) collect(it);
   }
@@ -2804,6 +2805,7 @@ function land(p) {
   if (p.type === 'p') { v = JUMP * 1.7 * jumpMul(); p.uses--; SFX.spring(); mood('wow', 0.7); buzz(20); shake(3); if (p.uses <= 0) p.type = 'n'; }
   else if (p.type === 'b') SFX.spring();
   else if (p.type === 'q') SFX.splash();
+  else if (p.type === 'a') { P.magT = 0.8; SFX.bounce(p.type, chain); buzz(10); }
   else if (p.type === 'j') { SFX.goo(); buzz(12); }
   else if (p.type === 'u') { SFX.puff(); mood('wow', 0.5); p.uses--; if (p.uses <= 0) p.fade = 0.001; }
   else SFX.bounce(p.type, chain);
