@@ -386,10 +386,11 @@
     opacity: 0; transform: scale(.3); transition: opacity .25s ease, transform .55s cubic-bezier(.2,.9,.25,1); }
   #tabbar button.on .halo { opacity: .85; transform: scale(1); animation: tbHalo 1.8s ease-in-out .5s infinite alternate; }
   @keyframes tbHalo { to { opacity: .55; } }
-  /* Damla: yuvarlak baş hareket yönünde, sivri kuyruk arkada (svg yukarı bakan baş; dönüş JS'te) */
-  .tbDrop { position: absolute; left: 0; top: 0; z-index: 2; width: 17px; height: 23.8px; margin: -8.5px 0 0 -8.5px; pointer-events: none; opacity: 0;
-    color: var(--c); transform-origin: 8.5px 8.5px; filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-  .tbDrop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* Damla (videodaki gibi): baş boncuk + arkasında küçülen boncuk kuyruğu; yavaşken kaynaşıp damla, hızlıyken tespih olur */
+  .tbDrop { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; display: none; filter: drop-shadow(0 0 4px var(--dc, #fff)); }
+  .tbDrop.on { display: block; }
+  .tbDrop i { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; }
+  .tbDrop i:first-child { background-image: radial-gradient(circle at 36% 30%, rgba(255,255,255,.75) 0 14%, rgba(255,255,255,0) 30%); }
   @media (prefers-reduced-motion: reduce) { #tabbar .halo, #tabbar .ic svg { transition: none; animation: none; } }
   /* Sıvı cam (WebGL mercek, Aura Goaler LiquidGlass.shader): CSS camı yalnız yedek */
   #tbGlass { position: absolute; left: -30px; top: -30px; width: calc(100% + 60px); height: calc(100% + 60px); z-index: 0; pointer-events: none; display: none; }
@@ -778,7 +779,7 @@
        IN THE SOFTWARE. -->
   <nav id="tabbar" class="hide" aria-label="menu">
     <canvas id="tbGlass" aria-hidden="true"></canvas>
-    <i class="tbSeat" id="tbSeat"></i><i class="tbDrop" id="tbDrop"><svg viewBox="0 0 15 21" aria-hidden="true"><defs><radialGradient id="tbDg" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs><path d="M7.5 21C7.5 21 1.6 15.2 .5 10.6A7.5 7.5 0 1 1 14.5 10.6C13.4 15.2 7.5 21 7.5 21Z" fill="currentColor"/><path d="M7.5 21C7.5 21 1.6 15.2 .5 10.6A7.5 7.5 0 1 1 14.5 10.6C13.4 15.2 7.5 21 7.5 21Z" fill="url(#tbDg)"/><ellipse cx="4.9" cy="4.6" rx="1.9" ry="1.2" transform="rotate(-35 4.9 4.6)" fill="#fff" opacity=".9"/></svg></i>
+    <i class="tbSeat" id="tbSeat"></i><i class="tbDrop" id="tbDrop"></i>
     <button data-tab="0"><b class="ic"><i class="halo"></i><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2928 9.4009L13.2928 3.4703C12.5468 2.8383 11.4532 2.8383 10.7072 3.4703L3.7072 9.4009C3.2586 9.7809 3 10.339 3 10.9268L3 19C3 20.1046 3.8954 21 5 21L19 21C20.1046 21 21 20.1046 21 19L21 10.9268C21 10.339 20.7414 9.7809 20.2928 9.4009ZM9 21V14H15V21"/></svg><svg class="f" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.0605 2.7073C10.6025 2.2482 11.2897 1.9963 12 1.9963C12.7103 1.9963 13.3975 2.2482 13.9395 2.7073L20.9395 8.6379L21.0615 8.7483C21.6604 9.3147 21.9998 10.1027 22 10.927L22 19.0002C21.9999 20.657 20.6568 22.0001 19 22.0002L5 22.0002C3.3432 22.0001 2.0001 20.657 2 19.0002L2 10.927C2 10.0452 2.3878 9.208 3.0605 8.6379L10.0605 2.7073ZM9 20L15 20L15 16C15 14.8954 14.1046 14 13 14L11 14C9.8954 14 9 14.8954 9 16L9 20Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg></b><span data-t="tabPlay"></span></button>
     <button data-tab="1"><b class="ic"><i class="halo"></i><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.0572 7H19.9428M15 11C15 12.6569 13.6569 14 12 14C10.3431 14 9 12.6569 9 11M6.1 4.2C6.66656 3.44458 7.55573 3 8.5 3H15.5C16.4443 3 17.3334 3.44458 17.9 4.2L19.8 6.73333C19.9298 6.90643 20 7.11696 20 7.33333V18C20 19.6569 18.6569 21 17 21H7C5.34315 21 4 19.6569 4 18V7.33333C4 7.11696 4.07018 6.90643 4.2 6.73333L6.1 4.2Z"/></svg><svg class="f" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.3 3.6C6.05542 2.59278 7.24097 2 8.5 2H15.5C16.759 2 17.9446 2.59278 18.7 3.6L20.6 6.13333C20.8596 6.47953 21 6.90059 21 7.33333V18C21 20.2091 19.2091 22 17 22H7C4.79086 22 3 20.2091 3 18V7.33333C3 6.90059 3.14036 6.47953 3.4 6.13333L5.3 3.6ZM8.5 4H15.5C16.1297 4 16.7222 4.2962 17.1 4.8L18 6H6L6.9 4.8C7.2778 4.2962 7.8703 4 8.5 4ZM16 11C16 13.2091 14.2091 15 12 15C9.79086 15 8 13.2091 8 11C8 10.4477 8.44771 10 9 10C9.55229 10 10 10.4477 10 11C10 12.1046 10.8954 13 12 13C13.1046 13 14 12.1046 14 11C14 10.4477 14.4477 10 15 10C15.5523 10 16 10.4477 16 11Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg></b><span data-t="store"></span></button>
     <button data-tab="2"><b class="ic"><i class="halo"></i><svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2H15C16.65685 2 18 3.34315 18 5V9C18 12.31371 15.31371 15 12 15C8.68629 15 6 12.31371 6 9V5C6 3.34315 7.34315 2 9 2ZM6 5H4C2.89543 5 2 5.89543 2 7V9C2 10.10457 2.89543 11 4 11H6M18 5H20C21.10457 5 22 5.89543 22 7V9C22 10.10457 21.10457 11 20 11H18M12 15V19M9 19H15C16.65685 19 18 20.34315 18 22H6C6 20.34315 7.34315 19 9 19Z"/></svg><svg class="f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2H15C16.65685 2 18 3.34315 18 5V9C18 12.31371 15.31371 15 12 15C8.68629 15 6 12.31371 6 9V5C6 3.34315 7.34315 2 9 2ZM9 19H15C16.65685 19 18 20.34315 18 22H6C6 20.34315 7.34315 19 9 19Z" fill="currentColor" stroke="none"/> <path d="M9 2H15C16.65685 2 18 3.34315 18 5V9C18 12.31371 15.31371 15 12 15C8.68629 15 6 12.31371 6 9V5C6 3.34315 7.34315 2 9 2ZM6 5H4C2.89543 5 2 5.89543 2 7V9C2 10.10457 2.89543 11 4 11H6M18 5H20C21.10457 5 22 5.89543 22 7V9C22 10.10457 21.10457 11 20 11H18M12 15V19M9 19H15C16.65685 19 18 20.34315 18 22H6C6 20.34315 7.34315 19 9 19Z"/></svg></b><span data-t="records"></span></button>
@@ -1173,7 +1174,7 @@ const TAB = (() => {
   const SCR = ['menu', 'storeScr', 'records', 'duelScr', 'settings'], ALIAS = { gamesScr: 4 };   // Diğer Oyunlar ayarların altında
   const K = 420, D = 36, LK = 320, LD = 22, UP = 0.13, LAND = 0.15, SPV = 0.03, MAXS = 0.18, THIN = 0.05, LH = 0.15, LW = 0.08, SQ = 0.6, LZ = 0.04, IN = 5, PAD = 30;
   const bar = $('tabbar'), seat = $('tbSeat'), cv = $('tbGlass'), btns = [...bar.querySelectorAll('[data-tab]')], labs = btns.map(b => b.querySelector('span'));
-  const dropEl = $('tbDrop'); let lit = 0, dropA = null, dropT = 0;
+  const dropEl = $('tbDrop'); let lit = 0, dropT = 0;
   let tgt = 0, pos = 0, vel = 0, lift = 0, lv = 0, lf = 0, lt = 0, air = false, rising = false, raf = 0, last = 0, shown = false;
   const press = btns.map(() => ({ down: false, sc: 1 }));
   let geo = null;                                                      // kapsül/damla geometrisi (çubuk içi CSS px)
@@ -1306,45 +1307,66 @@ void main() {
   }
   function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
   // 7 Ara: seçilen ikonun üstüne yukarıdan renkli damla düşer; değince ikon dolar, hale açılır
-  // 7 Ara (istek: "videoda birinden çıkıp diğerine zıplıyor"): damla eski ikondan fırlar, yay çizip yeni ikona düşer;
-  // rengi yolda eskiden yeniye döner, gittiği yöne döner ve hızla uzar. Önceki seçim yoksa yukarıdan düşer.
+  /* 7 Ara (istek + ekran kaydı kare kare): damla eski ikonun üstünde boncuk olarak belirip kalkar, yay çizip yeni ikona düşer.
+     Şekil: baş + arkasında küçülen 8 boncuk (geçmiş konumlar). Yavaşken boncuklar üst üste biner → düz damla;
+     hızlanınca aralanır → tespih kuyruk. Değince kuyruk sırayla ikona çekilir, küçük sıçrama noktaları fırlar.
+     Renk yolda eskiden yeniye döner. Önceki seçim yoksa tepeden düşer. */
+  const NB = 12, LAG = 0.0095, HR = 6.8;
+  const beads = [], sparks = [];
+  for (let k = 0; k < NB + 4; k++) { const e = document.createElement('i'); dropEl.appendChild(e); (k < NB ? beads : sparks).push(e); }
+  let DR = null, dRaf = 0;
+  const hex = c => { c = c.trim(); if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; } return (c.match(/\d+/g) || [255, 255, 255]).slice(0, 3).map(Number); };
+  const mixc = (a, b, u) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * u)).join(',')})`;
+  function path(d, t) {                                               // d.T saniyelik yolda t anındaki baş konumu ve büyüklüğü
+    if (t <= 0) return [d.x0, d.y0, d.pop ? 0.35 : 1];
+    if (t >= d.T) return [d.x1, d.y1, 1];
+    if (d.fall) { const u = t / d.T; return [d.x1, d.y1 - 175 * (1 - u * u), 1]; }
+    const P = d.pop ? 0.1 : 0, u = t / d.T;
+    if (u < P) { const w = u / P; return [d.x0, d.y0 - 12 * w * w, 0.35 + 0.65 * (1 - (1 - w) ** 2)]; }   // ikonun üstünde boncuk belirip yükselir
+    const v = (u - P) / (1 - P), sx = d.x0, sy = d.y0 - 12;
+    return [sx + (d.x1 - sx) * v, sy + (d.y1 - sy) * v - 4 * d.H * v * (1 - v), 1];
+  }
+  function dropFrame(now) {
+    const d = DR; if (!d) return;
+    const t = (now - d.t0) / 1000;
+    dropEl.style.setProperty('--dc', mixc(d.c0, d.c1, Math.min(1, Math.max(0, (t / d.T - 0.3) / 0.4))));
+    for (let k = 0; k < NB; k++) {
+      const tk = t - k * LAG, e = beads[k];
+      if (tk < 0 || tk >= d.T) { e.style.opacity = 0; continue; }   // henüz çıkmamış / ikona çekilmiş
+      const [x, y, g] = path(d, tk), r = HR * g * Math.max(0.12, 1 - (k / NB) ** 0.8 * 0.92) * (k ? 1 : 1.05);
+      e.style.opacity = 1; e.style.width = e.style.height = 2 * r + 'px';
+      e.style.transform = `translate(${x - r}px,${y - r}px)`;
+      e.style.backgroundColor = mixc(d.c0, d.c1, Math.min(1, Math.max(0, (tk / d.T - 0.3) / 0.4)));
+    }
+    const ts = t - d.T;                                               // iniş sıçraması
+    sparks.forEach((e, k) => {
+      if (ts < 0 || ts > 0.32) { e.style.opacity = 0; return; }
+      const a = -Math.PI / 2 + (k - 1.5) * 0.55, s = ts / 0.32, dist = 6 + 22 * (1 - (1 - s) ** 2), r = 1.8 * (1 - s) + 0.4;
+      e.style.opacity = 1 - s; e.style.width = e.style.height = 2 * r + 'px'; e.style.backgroundColor = `rgb(${d.c1})`;
+      e.style.transform = `translate(${d.x1 + Math.cos(a) * dist - r}px,${d.y1 - 4 + Math.sin(a) * dist - r}px)`;
+    });
+    if (!d.landed && t >= d.T) { d.landed = true; if (tgt === d.i) { lit = d.i; layout(); } }
+    if (t > d.T + NB * LAG + 0.34) { DR = null; dropEl.classList.remove('on'); return; }
+    dRaf = requestAnimationFrame(dropFrame);
+  }
   function drop(i, from) {
     const br = bar.getBoundingClientRect();
-    const at = k => { const r = btns[k].getBoundingClientRect(), ic = btns[k].querySelector('.ic').getBoundingClientRect(); return [r.left - br.left + r.width / 2, ic.top - br.top + ic.height * 0.32]; };
-    const col = k => getComputedStyle(btns[k]).getPropertyValue('--c').trim();
-    let x0, y0, c0 = col(i);
-    if (dropA) {                                                      // havadayken yeni seçim: olduğu yerden devam
-      const m = new DOMMatrix(getComputedStyle(dropEl).transform); x0 = m.e; y0 = m.f; c0 = getComputedStyle(dropEl).color; dropA.cancel(); dropA = null;
-    } else if (from >= 0 && from !== i) { [x0, y0] = at(from); c0 = col(from); }
-    clearTimeout(dropT);
-    const [x1, y1] = at(i), c1 = col(i);
-    lit = -1; layout();
-    const kf = [];
-    let dur;
-    if (x0 === undefined) {                                           // ilk seçim / önceki yok: tepeden düşüş
-      dur = 360;
-      kf.push({ transform: `translate(${x1}px,${y1 - 170}px) rotate(180deg) scale(.7,.9)`, opacity: 0, color: c1 },
-        { transform: `translate(${x1}px,${y1 - 140}px) rotate(180deg) scale(.9,1.12)`, opacity: 1, offset: 0.15 },
-        { transform: `translate(${x1}px,${y1 - 6}px) rotate(180deg) scale(.92,1.18)`, opacity: 1, offset: 0.9 },
-        { transform: `translate(${x1}px,${y1 + 2}px) rotate(180deg) scale(1.6,.5)`, opacity: 0, color: c1 });
-    } else {
-      const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy), H = 46 + 0.3 * dist, N = 18;
-      dur = Math.min(640, 400 + 0.7 * dist);
-      for (let n = 0; n <= N; n++) {
-        const t = n / N, x = x0 + dx * t, y = y0 + dy * t - 4 * H * t * (1 - t);
-        const vx = dx, vy = dy - 4 * H * (1 - 2 * t), sp = Math.hypot(vx, vy) / (dist + 2 * H);
-        const ang = Math.atan2(vx, -vy) * 180 / Math.PI, grow = Math.min(1, t / 0.14), st = 1 + 0.18 * sp;
-        const f = { transform: `translate(${x}px,${y}px) rotate(${ang}deg) scale(${(0.55 + 0.45 * grow) / Math.sqrt(st)},${(0.55 + 0.45 * grow) * st})`, opacity: n === 0 ? 0.4 : 1, offset: t * 0.92 };
-        if (n === 0) f.color = c0; else if (Math.abs(t - 0.35) < 0.03) f.color = c0; else if (Math.abs(t - 0.67) < 0.03) f.color = c1;
-        kf.push(f);
-      }
-      kf[kf.length - 1].color = c1;
-      kf.push({ transform: `translate(${x1}px,${y1 + 2}px) rotate(180deg) scale(1.6,.5)`, opacity: 0, color: c1, offset: 1 });
-    }
-    dropA = dropEl.animate(kf, { duration: dur, easing: 'linear' });
-    dropT = setTimeout(() => { if (dropA) { dropA.cancel(); dropA = null; } if (tgt === i) { lit = i; layout(); } }, dur - 25);   // animasyon saati durursa da konar
+    const at = k => { const r = btns[k].getBoundingClientRect(), ic = btns[k].querySelector('.ic').getBoundingClientRect(); return [r.left - br.left + r.width / 2, ic.top - br.top + ic.height * 0.42]; };
+    const col = k => hex(getComputedStyle(btns[k]).getPropertyValue('--c'));
+    const now = performance.now(), [x1, y1] = at(i), c1 = col(i);
+    let d;
+    if (DR && !DR.landed) {                                           // havadayken yeni seçim: olduğu yerden devam
+      const t = (now - DR.t0) / 1000, [x, y] = path(DR, t), c = hex(dropEl.style.getPropertyValue('--dc') || '#fff');
+      d = { x0: x, y0: y + 12, c0: c, pop: false };
+    } else if (from >= 0 && from !== i) { const [x, y] = at(from); d = { x0: x, y0: y, c0: col(from), pop: true }; }
+    else d = { x0: x1, y0: y1 - 175, c0: c1, fall: true };
+    const dist = Math.hypot(x1 - d.x0, y1 - d.y0);
+    Object.assign(d, { i, x1, y1, c1, t0: now, landed: false, H: 40 + 0.3 * dist, T: d.fall ? 0.34 : Math.min(0.62, 0.38 + dist / 1300) });
+    DR = d; lit = -1; layout(); dropEl.classList.add('on');
+    cancelAnimationFrame(dRaf); dRaf = requestAnimationFrame(dropFrame);
+    clearTimeout(dropT); dropT = setTimeout(() => { if (DR === d && !d.landed) { d.landed = true; if (tgt === i) { lit = i; layout(); } } }, d.T * 1000 + 40);   // kare saati durursa da konar
   }
-  function snap(i) { if (dropA) { dropA.cancel(); dropA = null; } clearTimeout(dropT); lit = i; tgt = pos = i; vel = lift = lv = 0; air = rising = false; layout(); render(); }
+  function snap(i) { DR = null; dropEl.classList.remove('on'); clearTimeout(dropT); lit = i; tgt = pos = i; vel = lift = lv = 0; air = rising = false; layout(); render(); }
   function moveTo(i) {
     if (i === tgt && !air) return;
     const from = lit >= 0 ? lit : tgt; tgt = i;
@@ -1383,7 +1405,7 @@ void main() {
     SFX.click(); haptic('select'); const d = i - tgt; go(i); slide(i, d);
   });
   addEventListener('resize', () => { if (shown) { layout(); render(); } });
-  return { sync, go, step: stepTab, get gl() { return !!gl; }, get geo() { return geo; } };
+  return { sync, go, step: stepTab, get gl() { return !!gl; }, get geo() { return geo; }, dropAt(ms) { if (DR) { cancelAnimationFrame(dRaf); DR.t0 = performance.now() - ms; dropFrame(performance.now()); cancelAnimationFrame(dRaf); } } };
 })();
 function openGames(from) {
   gamesFrom = from;
@@ -5048,7 +5070,7 @@ const LOGO = (() => {
   requestAnimationFrame(frame);
   return { L, step };
 })();
-window.__zz = { get aliens() { return aliens; }, get orbs() { return orbs; }, ALN, alienSpawn, ALN_IM, drawPlat, LOGO, BG, FG, FG_N, get HD() { return HD; }, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
+window.__zz = { TAB, get aliens() { return aliens; }, get orbs() { return orbs; }, ALN, alienSpawn, ALN_IM, drawPlat, LOGO, BG, FG, FG_N, get HD() { return HD; }, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
   get meters() { return Math.floor(-maxY / PX_PER_M); }, get coins() { return coins; }, set coins(v) { coins = v; },
   get chain() { return chain; }, get perfects() { return perfects; }, get items() { return items; },
   bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, fgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); const st = state; state = 'play'; drawFG(FGC.last); state = st; }, setWorld, get WORLD() { return WORLD; }, prismTurn, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, sim(n) { for (let i = 0; i < n; i++) step(1 / 120); }, get parts() { return parts; }, start, openShop, openUpgrade, onTap, collect, applyUpgrade, get pows() { return pows; }, addPow, PRISM, BODY, mood, impact, get camY() { return camY; }, warp(m) { const y = -m * PX_PER_M; P.y = y - R; P.vy = -JUMP; P.stand = null; maxY = y; camY = P.y - H * 0.42; topGen = y - 20; plats = [{ x: W / 2 - 50, y, w: 100, type: 'n' }]; items = []; aliens = []; orbs = []; ALN.hold = null; alnT = 4; alnSeen = false; P.mx = P.vax = 0; P.stick = 0; P.tele = null; nextMilestone = Math.ceil(m / 100) * 100 + 100; nextUpgM = nextCosM = nextShopM = Infinity; genUpTo(camY - 60); }, endRun, cfg(md, g, my) { if (md) { mode = md; GOALM = g; } if (my != null) maxY = my; }, get S() { return S; }, get hurtT() { return hurtT; }, set hurtT(v) { hurtT = v; }, get dropSt() { return dropSt; }, get CA() { return CA; }, drawBody, CHARS, get R() { return R; } };
