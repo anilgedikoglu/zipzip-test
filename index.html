@@ -55,6 +55,18 @@
     color: #ffd34d; pointer-events: none; opacity: 0; transition: opacity .25s ease-out, transform .25s ease-out; transform: scale(.9);
     text-shadow: 0 3px 12px rgba(0,0,0,.6); }
   #banner.on { opacity: 1; transform: scale(1); }
+  /* 7 Ara (istek): metre ödülü sorulmaz, rastgele verilir; oyun durmadan üstte ikonlu rozet */
+  #upgToast { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 96px); display: flex; align-items: center; gap: 10px;
+    max-width: min(92vw, 340px); padding: 8px 16px 8px 8px; border-radius: 22px; pointer-events: none; z-index: 5;
+    background: linear-gradient(135deg, rgba(40,26,84,.92), rgba(24,16,52,.92)); box-shadow: 0 8px 24px rgba(0,0,0,.45), inset 0 0 0 2px #ffd34d;
+    opacity: 0; transform: translate(-50%, -24px) scale(.85); transition: opacity .22s ease-out, transform .38s cubic-bezier(.34,1.56,.64,1); }
+  #upgToast.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  #upgToast img { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 0 8px rgba(255,211,77,.7)); }
+  #upgToast.on img { animation: upgPop .6s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes upgPop { 0% { transform: scale(.3) rotate(-25deg); } 100% { transform: scale(1) rotate(0); } }
+  #upgToast span { display: flex; flex-direction: column; color: #fff; font-weight: 900; font-size: 17px; line-height: 1.15; text-align: left; }
+  #upgToast i { font-style: normal; font-size: 11px; font-weight: 800; color: #ffd34d; letter-spacing: .5px; text-transform: uppercase; }
+  #upgToast small { font-size: 12px; font-weight: 600; opacity: .85; margin-top: 2px; }
   #count { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none;
     font-size: 110px; font-weight: 900; text-shadow: 0 6px 24px rgba(0,0,0,.5); }
   /* 3-2-1 (1.2.0): ChatGPT rozetleri count/c3|c2|c1|go.png; her rakam yaylanarak gelir, sonda yukarı ok büyüyüp söner */
@@ -557,6 +569,7 @@
   </div>
   <button id="pauseBtn" aria-label="pause">❚❚</button>
   <div id="banner"></div>
+  <div id="upgToast"><img alt=""><span><i></i><b></b><small></small></span></div>
   <div class="hint" id="hint"></div>
   <div id="count"></div>
 
@@ -1477,13 +1490,14 @@ function platMotion(p, hm, lo, hi, n) {
   if (m0 > Math.min(0.42, 0.14 + hm / 2600)) return;
   const per = 1.7 + m2 * 2.8, ph = m3 * 6.283;                        // 1,7–4,5 sn'lik tur: her biri farklı hızda
   lo += 6; hi -= 6;
-  let k = m1 < 0.42 ? 'h' : m1 < 0.72 ? 's' : 'v';
-  if (k === 'v' && n < 2) k = 's';                                    // tek seçenekli sırada dikey yok: aralık zıplama sınırını aşmasın
+  // 7 Ara (istek): "daralıp genişleyen elementler olmasın" → eski daralma payı yatay salınıma gider (yer yoksa dikey)
+  let k = m1 < 0.72 ? 'h' : 'v';
+  if (k === 'v' && n < 2) k = 'h';                                    // tek seçenekli sırada dikey yok: aralık zıplama sınırını aşmasın
   if (k === 'h') {
-    const room = (hi - lo - p.w) / 2; if (room < 12) k = 's';
-    else { const amp = Math.min(room, 22 + m2 * 48); p.mo = { k, amp, x0: (lo + hi - p.w) / 2, per, ph }; p.x = p.mo.x0 + amp * Math.sin(pgt * 6.283 / per + ph); return; }
+    const room = (hi - lo - p.w) / 2;
+    if (room >= 12) { const amp = Math.min(room, 22 + m2 * 48); p.mo = { k, amp, x0: (lo + hi - p.w) / 2, per, ph }; p.x = p.mo.x0 + amp * Math.sin(pgt * 6.283 / per + ph); return; }
+    if (n < 2) return;                                                // yer yok, dikey de olmaz: sabit kalır
   }
-  if (k === 's') { p.mo = { k, w0: p.w, cx: p.x + p.w / 2, per, ph }; platMove(p); return; }
   p.mo = { k, amp: 8 + m2 * 6, y0: p.y, per, ph }; platMove(p);              // dikey ±8–14 px: en kötü aralık ~178 < zıplama 189
 }
 function platMove(p) {
@@ -2294,7 +2308,7 @@ function stepVertical(dt) {
   }
   if (m >= nextCosM) { unlockCosmetic(nextCosM / 1000); nextCosM += 1000; }
   if (mode !== 'endless' && m >= GOALM) return endRun('goal');
-  if (m >= nextUpgM) { nextUpgM += UPG_EVERY; return openUpgrade(nextUpgM - UPG_EVERY); }
+  if (m >= nextUpgM) { nextUpgM += UPG_EVERY; openUpgrade(nextUpgM - UPG_EVERY); }
 
   // kamera
   const target = P.y - H * 0.42;
@@ -3769,15 +3783,24 @@ function buy(id, price) {
 }
 
 /* ---- 500 m ödülü ---- */
+// 7 Ara (istek): "ödülün ne olacağını sorma, rastgele birini ver, ikonuyla haber ver, oyun durmasın"
+let upgToastTO = 0;
 function openUpgrade(m) {
-  state = 'upgrade'; windOn(false); SFX.goal(); buzz([20, 30, 20]);
-  const pool = UPGRADES.filter(u => !upg.got[u]).sort(() => Math.random() - .5).slice(0, 3);
-  if (!pool.length) { coins += 10; S.st.coins += 10; banner(t('mileCoin', { m, n: 10 })); state = 'play'; windOn(true); return; }   // hepsi alındı
-  $('upgTitle').textContent = t('upgTitle', { m });
-  $('upgList').innerHTML = pool.map(u => `<button class="upg" data-upg="${u}"><img src="icons/up_${u}.png" alt=""><span>${t('u_' + u)}<small>${t('u_' + u + '_d')}</small></span></button>`).join('');
-  show('upgrade');
+  SFX.goal(); buzz([20, 30, 20]);
+  const pool = UPGRADES.filter(u => !upg.got[u]);
+  if (!pool.length) { coins += 10; S.st.coins += 10; banner(t('mileCoin', { m, n: 10 })); return; }   // hepsi alındı
+  const u = pool[Math.floor(Math.random() * pool.length)];
+  applyUpgrade(u, true);
+  const el = $('upgToast');
+  el.querySelector('img').src = `icons/up_${u}.png`;
+  el.querySelector('i').textContent = t('upgTitle', { m });
+  el.querySelector('b').textContent = t('u_' + u);
+  el.querySelector('small').textContent = t('u_' + u + '_d');
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(upgToastTO); upgToastTO = setTimeout(() => el.classList.remove('on'), 2800);
+  ring(P.x, P.y, 70, '255,211,77'); burst(P.x, P.y, '#ffd34d', 16);
 }
-function applyUpgrade(u) {
+function applyUpgrade(u, live) {
   mood('joy', 2.4);
   upg.got[u] = 1;
   if (u === 'bounce') upg.h = 1.2;
@@ -3785,6 +3808,7 @@ function applyUpgrade(u) {
   if (u === 'magnet') upg.pull = 110;
   if (u === 'wide') upg.wide = 10;
   if (u === 'cdr') { upg.pow = 1.5; for (const q of pows) if (POW[q.id].u !== 'hit') { q.left *= 1.5; q.max *= 1.5; } }
+  if (live) return;                          // oyun içinden verildi: ekran yok, akış sürüyor
   show(null); state = 'play'; windOn(true);   // 1.2.1: sayaçsız, hemen devam
 }
 
