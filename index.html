@@ -4108,6 +4108,47 @@ function drawFace(c = ctx, o = null) {   // o: portre için {mood, gx, gy, blink
   c.lineCap = 'butt';
 }
 
+// 7 Ara (istek: "şehirde 7000 m'den sonra zaman zaman görüşü zorlaştıran dumansı sis, yer yer görüş %20-10'a düşsün,
+// hareket eden bulutumsu, ekranın parça parça bazı yerlerini genişçe kaplasın"): dünyaya bağlı, yatayda sürüklenen duman
+// öbekleri; irtifaya göre yoğunluk dalgası (bazı aralıklar açık, bazıları kalın). rng çekmez (düello/günlük dizilimi değişmez).
+const FOG_M = 7000, FOG_CELL = 520;
+const fogH = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+const FOG_TEX = [0, 1, 2].map(v => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  let sd = v * 977 + 131; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) {
+    const a = r() * 6.283, d = r() * 52, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d * 0.75, rad = 34 + r() * 40;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, 'rgba(214,210,224,.5)'); gr.addColorStop(.55, 'rgba(200,196,214,.2)'); gr.addColorStop(1, 'rgba(190,186,206,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+  }
+  return c;
+});
+function fogDens(m) {                                   // 0..1: irtifadaki sis yoğunluğu (geçişle başlar, dalgalanır)
+  if (m < FOG_M - 150) return 0;
+  const x = m - FOG_M, n = 0.6 * Math.sin(x / 170 + 0.3) + 0.4 * Math.sin(x / 97 + 0.3);   // ilk kalın sis 7000 m'den hemen sonra
+  return clamp01((n + 0.15) / 0.55) * clamp01((m - FOG_M + 150) / 300);
+}
+function drawFog(now) {
+  if (WORLD.id !== 'sehir' || state === 'menu') return;
+  const camM = -(camY + H / 2) / PX_PER_M; if (camM < FOG_M - 400) return;
+  const t = S.reduced ? 0 : now, Z = 1.12;
+  const hz = fogDens(camM); if (hz > 0.01) { ctx.fillStyle = `rgba(196,192,210,${0.16 * hz})`; ctx.fillRect(0, 0, W, H); }   // genel pus
+  const c0 = Math.floor((camY - 500) / FOG_CELL), c1 = Math.floor((camY + H + 500) / FOG_CELL);
+  for (let ci = c0; ci <= c1; ci++) for (let k = 0; k < 4; k++) {
+    const h1 = fogH(ci, k), h2 = fogH(ci, k + 7), h3 = fogH(ci, k + 13);
+    if (k === 3 && h3 < 0.35) continue;
+    const wy = (ci + h2) * FOG_CELL, d = fogDens(-wy / PX_PER_M); if (d < 0.03) continue;
+    const w = (420 + h3 * 380) * (1 + 0.05 * Math.sin(t * 0.5 + h1 * 9)), hh = w * 0.62, L = W + w * 0.5;   // geniş öbek; merkez çoğunlukla ekranda
+    const sp = (h1 < 0.5 ? -1 : 1) * (8 + h2 * 20);
+    const x = ((h1 * L + t * sp) % L + L) % L - w * 0.25, y = H / 2 + (wy - camY - H / 2) * Z;
+    if (y + hh / 2 < 0 || y - hh / 2 > H) continue;
+    ctx.globalAlpha = Math.min(0.97, d * (0.8 + h2 * 0.3));
+    ctx.drawImage(FOG_TEX[((ci + k) % 3 + 3) % 3], x - w / 2, y - hh / 2, w, hh);
+  }
+  ctx.globalAlpha = 1;
+}
+
 function draw() {
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
   if (WT.t < 1) {                                  // mekân değişimi: yalnız arka plan küple döner, oyun katmanı üstte kesintisiz
@@ -4199,6 +4240,7 @@ function draw() {
   ctx.restore();
 
   drawFG(now);
+  drawFog(now);
   if (hurtT > 0) { ctx.fillStyle = `rgba(255,40,60,${hurtT * 0.9})`; ctx.fillRect(0, 0, W, H); }
 }
 
