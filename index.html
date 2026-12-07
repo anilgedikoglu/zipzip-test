@@ -523,6 +523,8 @@
     background: var(--gold); color: var(--ink); box-shadow: 0 2px 0 #c99a1e; }
   .slot:not(.on)::after { content: '+'; font-size: 30px; font-weight: 300; opacity: .28; }
   .shAct { width: 100%; max-width: 380px; display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; }
+  /* 7 Ara (istek): dükkân açıklaması kartlarla düğme arasında dikeyde tam ortada (üst/alt boşluk eşit, tek satırda da) */
+  #shopNote { margin-top: 8px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
   .shAct .btn { min-width: 0; height: 58px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; white-space: nowrap; }
   .shAct svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .wallet { display: flex; align-items: center; gap: 5px; padding: 4px 13px 4px 4px; border-radius: 999px; background: rgba(0,0,0,.45);
@@ -586,6 +588,7 @@
     .slots { margin: 12px 0 12px; } .slot { height: 68px; } .slot img { width: 50px; height: 50px; }
     .shAct { margin-top: 4px; } .shAct .btn { height: 52px; }
     .info { min-height: 0; font-size: 12px; }
+    #shopNote { margin-top: 0; min-height: 34px; }
   }
 
   /* Büyük arayüz */
@@ -4336,7 +4339,7 @@ function tryBuy(el) {
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
     haptic('light');
   }
-  $('shopNote').innerHTML = msg;
+  $('shopNote').innerHTML = msg ? `<span>${msg}</span>` : '';
 }
 function buy(id, price) {
   if (coins < price) return;
