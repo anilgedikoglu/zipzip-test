@@ -2645,6 +2645,18 @@ const BG_FIRSTS = new Set(WORLDS.flatMap(w => [].concat(w.segs[0][0])));   // d�
 const BG_LAST = SKY[SKY.length - 1][0];
 let WORLD = WORLDS[0], SEGS = [], SKYM = 0, NAVYM = 0, CLOUDS = [];
 // kamera yaklaşınca yükle (bellek: aynı anda yalnız yakın birkaç görsel)
+// 7 Ara (istek: "arka planlar cansız"): görsel değişmeden, yüklenirken BİR KEZ canlılık filtresi (her karede maliyet yok).
+// ?viv=0 kapalı, ?viv=1.5 daha güçlü (karşılaştırma için).
+const BG_VIV = (() => { const q = new URLSearchParams(location.search).get('viv'); return q == null || q === '' || isNaN(+q) ? 1 : Math.max(0, +q); })();
+function bgPaint(x, img, w, h) {
+  if (BG_VIV > 0 && typeof x.filter === 'string') {
+    x.filter = `saturate(${1 + 0.35 * BG_VIV}) contrast(${1 + 0.08 * BG_VIV}) brightness(${1 + 0.03 * BG_VIV})`;
+    x.drawImage(img, 0, 0, w, h); x.filter = 'none';
+  } else {                                // filtre desteklemeyen eski WebView: görseli kendi üstüne yumuşak ışıkla bindir
+    x.drawImage(img, 0, 0, w, h);
+    if (BG_VIV > 0) { x.globalCompositeOperation = 'soft-light'; x.globalAlpha = Math.min(1, 0.4 * BG_VIV); x.drawImage(img, 0, 0, w, h); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+  }
+}
 function bgLoad(name) {
   if (BG.imgs[name] || BG.busy[name]) return;
   BG.busy[name] = 1;
@@ -2656,7 +2668,7 @@ function bgLoad(name) {
     const c = document.createElement('canvas');
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     const x = c.getContext('2d');
-    x.drawImage(img, 0, 0);
+    bgPaint(x, img, c.width, c.height);
     x.globalCompositeOperation = 'destination-in';
     if (!BG_FIRSTS.has(name)) {           // alt şeridi erit (alttaki parçaya karışsın)
       const f = BG.segH * BG.overlap * c.width / W;   // gerçek örtüşme (uzun dünya dilimlerinde de aynı şerit)
@@ -2687,7 +2699,7 @@ function bgLoadLo(name) {
     delete BG.busy[key]; if (state !== 'menu') return;
     const c = document.createElement('canvas');
     c.width = Math.round(img.naturalWidth / 2); c.height = Math.round(img.naturalHeight / 2);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    bgPaint(c.getContext('2d'), img, c.width, c.height);
     BG.lo[name] = c;
   };
   img.onerror = () => setTimeout(() => delete BG.busy[key], 1500);
