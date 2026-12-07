@@ -1496,19 +1496,26 @@ function platMotion(p, hm, lo, hi, n) {
   if (m0 > Math.min(0.42, 0.14 + hm / 2600)) return;
   const per = 1.7 + m2 * 2.8, ph = m3 * 6.283;                        // 1,7–4,5 sn'lik tur: her biri farklı hızda
   lo += 6; hi -= 6;
-  // 7 Ara (istek): "daralıp genişleyen elementler olmasın" → eski daralma payı yatay salınıma gider (yer yoksa dikey)
-  let k = m1 < 0.72 ? 'h' : 'v';
-  if (k === 'v' && n < 2) k = 'h';                                    // tek seçenekli sırada dikey yok: aralık zıplama sınırını aşmasın
+  // 7 Ara (istek): 'f' = belirip kaybolan (2 sn'de belirir, 2 sn'de kaybolur). Tek seçenekli sırada olmaz (yol kapanmasın).
+  let k = m1 < 0.36 ? 'h' : m1 < 0.58 ? 's' : m1 < 0.78 ? 'f' : 'v';
+  if ((k === 'v' || k === 'f') && n < 2) k = 's';
+  if (k === 'f') { p.mo = { k, per: FADE_T, ph }; platMove(p); return; }                                    // tek seçenekli sırada dikey yok: aralık zıplama sınırını aşmasın
   if (k === 'h') {
-    const room = (hi - lo - p.w) / 2;
-    if (room >= 12) { const amp = Math.min(room, 22 + m2 * 48); p.mo = { k, amp, x0: (lo + hi - p.w) / 2, per, ph }; p.x = p.mo.x0 + amp * Math.sin(pgt * 6.283 / per + ph); return; }
-    if (n < 2) return;                                                // yer yok, dikey de olmaz: sabit kalır
+    const room = (hi - lo - p.w) / 2; if (room < 12) k = 's';
+    else { const amp = Math.min(room, 22 + m2 * 48); p.mo = { k, amp, x0: (lo + hi - p.w) / 2, per, ph }; p.x = p.mo.x0 + amp * Math.sin(pgt * 6.283 / per + ph); return; }
   }
+  if (k === 's') { p.mo = { k, w0: p.w, cx: p.x + p.w / 2, per, ph }; platMove(p); return; }   // 7 Ara: geri geldi, teleskop çizimle (drawPlatSprite)
   p.mo = { k, amp: 8 + m2 * 6, y0: p.y, per, ph }; platMove(p);              // dikey ±8–14 px: en kötü aralık ~178 < zıplama 189
 }
+const FADE_T = 6.4;                                   // belir 2 sn · katı 1,2 sn · kaybol 2 sn · yok 1,2 sn
+const smooth = u => u * u * (3 - 2 * u);
+const fadeVis = p => { const tt = (((pgt + p.mo.ph) % FADE_T) + FADE_T) % FADE_T;
+  return tt < 2 ? smooth(tt / 2) : tt < 3.2 ? 1 : tt < 5.2 ? smooth(1 - (tt - 3.2) / 2) : 0; };
+const solidP = p => !(p.mo && p.mo.k === 'f') || p.vis >= 0.5;   // yarıdan saydamken üstüne inilmez/durulmaz
 function platMove(p) {
   // ortak oyun saatiyle (gt): üretildiği an ekran boyuna göre değişse de iki cihazda aynı anda aynı yerde (Codex)
   const o = p.mo, a = Math.sin(pgt * 6.283 / o.per + o.ph), x = p.x, y = p.y, w = p.w;
+  if (o.k === 'f') { p.vis = fadeVis(p); p.mdx = p.mdy = 0; return; }
   if (o.k === 'h') p.x = o.x0 + o.amp * a;
   else if (o.k === 'v') p.y = o.y0 + o.amp * a;
   else { p.w = o.w0 * (0.81 + 0.19 * a); p.x = o.cx - p.w / 2; }     // iki yandan birden: %62–100 genişlik
@@ -2236,7 +2243,7 @@ function hStep(dt) {
 function stepVertical(dt) {
   if (P.stand) {                                             // sapan: platformda duruş; platform kaybolur/kayarsa düşer
     const sp = P.stand;
-    if (!standOn() || sp.broken || sp.gone || sp.fade > 0 || sp.y > camY + H - 2 || !plats.includes(sp) || P.x < sp.x - R * 0.7 || P.x > sp.x + sp.w + R * 0.7) { P.stand = null; P.vy = 30; P.vax *= 0.3; }
+    if (!standOn() || sp.broken || sp.gone || sp.fade > 0 || !solidP(sp) || sp.y > camY + H - 2 || !plats.includes(sp) || P.x < sp.x - R * 0.7 || P.x > sp.x + sp.w + R * 0.7) { P.stand = null; P.vy = 30; P.vax *= 0.3; }
     else { P.vy = 0; P.y = sp.y - R; }
   }
   // dikey
@@ -2283,7 +2290,7 @@ function stepVertical(dt) {
       P.tx += (p.x + p.w / 2 - P.tx) * Math.min(1, dt * (drags.size ? 0.8 : 3));   // parmak sürüklerken çekim zayıf
     }
     // 6 Ara (istek): ekranın altından çıkıp görünmez olan platforma inilmez (top içinden geçip düşer)
-    if (p.y > camY + H - 2) continue;
+    if (p.y > camY + H - 2 || !solidP(p)) continue;
     if (P.vy > 0 && prevY + R <= p.py + 2 && P.y + R >= p.y) {
       const tol = R * (standOn() ? 0.4 : 0.7), ex = catchX(p);
       if (P.x > p.x - tol - ex && P.x < p.x + p.w + tol + ex) { if (ex) edgeCatch(p, tol); land(p); }
@@ -2612,6 +2619,16 @@ function drawPlatSprite(p, sp, now, flip) {
   if (p.type === 'u') top += Math.sin(now * 1.6 + p.x * 0.05) * 1.2;
   if (p.type === 'c' && p.hp === 1) top += Math.sin(now * 40) * 0.4;
   ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x0 + w / 2, top + dh + 1.5, w * 0.46, 3, 0, 0, 7); ctx.fill();
+  if (p.mo && p.mo.k === 's') {                            // 7 Ara (istek): daralan platform sıkışmasın → teleskop: iki yarı tam boyunda çizilir,
+    const W0 = Math.round(p.mo.w0 + 6), c0 = Math.min(sw * 0.24, W0 / 2 / k), hw = w / 2;   // daralırken birbirinin altına kayar; doku hiç değişmez
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 - 2, top - 40, hw + 2, dh + 80); ctx.clip(); draw3(ctx, im, c0, k, x0, top, W0, dh); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 + hw, top - 40, hw + 2, dh + 80); ctx.clip(); draw3(ctx, im, c0, k, x0 + w - W0, top, W0, dh); ctx.restore();
+    const jx = x0 + hw, jy = top + sp.surf * k;            // ortada eklem: kızak bileziği (iki yarının buluştuğu yer doğal görünsün)
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; rr(jx - 4, jy - 3, 9, dh * 0.62, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,240,200,.85)'; rr(jx - 3, jy - 4, 6, dh * 0.6, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(160,120,70,.9)'; ctx.fillRect(jx - 0.75, jy - 2, 1.5, dh * 0.52);
+    return { top, dh, x0, w };
+  }
   if (flip) { ctx.save(); ctx.translate(x0 * 2 + w, 0); ctx.scale(-1, 1); }
   draw3(ctx, im, cap, k, x0, top, w, dh);
   if (flip) ctx.restore();
@@ -3202,8 +3219,12 @@ function drawPlat(p, now) {
 function drawPlatRich(p, sp, now) {
   if (S.reduced) now = 0;                                  // azaltılmış hareket: süsler durur
   const cx = p.x + p.w / 2, t = p.type;
-  ctx.globalAlpha = p.broken ? Math.max(0, 1 - p.t * 3) : p.fade > 0 ? Math.max(0, 1 - p.fade / 0.35) : 1;
+  ctx.globalAlpha = (p.broken ? Math.max(0, 1 - p.t * 3) : p.fade > 0 ? Math.max(0, 1 - p.fade / 0.35) : 1) * (p.vis ?? 1);
   const ga = ctx.globalAlpha;
+  if (p.mo && p.mo.k === 'f' && p.vis < 0.98) {             // belirip kaybolan: yokken de yeri kesik çizgiyle belli (oyuncu bekleyebilsin)
+    ctx.globalAlpha = 1; ctx.strokeStyle = `rgba(215,245,255,${0.25 + (1 - p.vis) * 0.4})`; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -now * 18;
+    rr(p.x - 2, p.y - 3, p.w + 4, 16, 7); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = ga;
+  }
   if (t === 's' && !p.used) {
     const g = ctx.createRadialGradient(cx, p.y - 22, 4, cx, p.y - 22, 70);
     g.addColorStop(0, `rgba(255,211,77,${0.38 + Math.sin(now * 4) * 0.1})`); g.addColorStop(1, 'rgba(255,211,77,0)');
@@ -4538,7 +4559,7 @@ const LOGO = (() => {
   requestAnimationFrame(frame);
   return { L, step };
 })();
-window.__zz = { LOGO, BG, FG, FG_N, get HD() { return HD; }, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
+window.__zz = { drawPlat, LOGO, BG, FG, FG_N, get HD() { return HD; }, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
   get meters() { return Math.floor(-maxY / PX_PER_M); }, get coins() { return coins; }, set coins(v) { coins = v; },
   get chain() { return chain; }, get perfects() { return perfects; }, get items() { return items; },
   bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, fgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); const st = state; state = 'play'; drawFG(FGC.last); state = st; }, setWorld, get WORLD() { return WORLD; }, prismTurn, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, sim(n) { for (let i = 0; i < n; i++) step(1 / 120); }, get parts() { return parts; }, start, openShop, openUpgrade, onTap, collect, applyUpgrade, get pows() { return pows; }, addPow, PRISM, BODY, mood, impact, get camY() { return camY; }, endRun, cfg(md, g, my) { if (md) { mode = md; GOALM = g; } if (my != null) maxY = my; }, get S() { return S; }, get hurtT() { return hurtT; }, set hurtT(v) { hurtT = v; }, get dropSt() { return dropSt; }, get CA() { return CA; }, drawBody, CHARS, get R() { return R; } };
