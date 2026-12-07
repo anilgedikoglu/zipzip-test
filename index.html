@@ -1652,10 +1652,11 @@ function platMotion(p, hm, lo, hi, n) {
   p.mo = { k, amp: 8 + m2 * 6, y0: p.y, per, ph }; platMove(p);              // dikey ±8–14 px: en kötü aralık ~178 < zıplama 189
 }
 const MO_UNLOCK = [['h', 35], ['s', 35], ['v', 35], ['f', 90], ['r', 140], ['pd', 190], ['sk', 240], ['w', 300], ['k', 360], ['t', 420], ['L', 480], ['o', 540]];
-const FADE_T = 6.4;                                   // belir 2 sn · katı 1,2 sn · kaybol 2 sn · yok 1,2 sn
+// 7 Ara (istek: "daha hızlı döngülerle, saniyede bir gibi görünüp yok olsun"): belir 0,25 · katı 0,75 · kaybol 0,25 · yok 0,75 sn
+const FADE_T = 2;
 const smooth = u => u * u * (3 - 2 * u);
 const fadeVis = p => { const tt = (((pgt + p.mo.ph) % FADE_T) + FADE_T) % FADE_T;
-  return tt < 2 ? smooth(tt / 2) : tt < 3.2 ? 1 : tt < 5.2 ? smooth(1 - (tt - 3.2) / 2) : 0; };
+  return tt < 0.25 ? smooth(tt / 0.25) : tt < 1 ? 1 : tt < 1.25 ? smooth(1 - (tt - 1) / 0.25) : 0; };
 const solidP = p => {                                 // o an üstüne inilebilir/durulabilir mi
   const o = p.mo; if (!o) return true;
   if (o.k === 'f') return p.vis >= 0.5;               // yarıdan saydamken geçilir
@@ -3756,10 +3757,7 @@ function drawPlatRich(p, sp, now) {
   const cx = p.x + p.w / 2, t = p.type;
   ctx.globalAlpha = (p.broken ? Math.max(0, 1 - p.t * 3) : p.fade > 0 ? Math.max(0, 1 - p.fade / 0.35) : 1) * (p.vis ?? 1);
   const ga = ctx.globalAlpha;
-  if (p.mo && p.mo.k === 'f' && p.vis < 0.98) {             // belirip kaybolan: yokken de yeri kesik çizgiyle belli (oyuncu bekleyebilsin)
-    ctx.globalAlpha = 1; ctx.strokeStyle = `rgba(215,245,255,${0.25 + (1 - p.vis) * 0.4})`; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -now * 18;
-    rr(p.x - 2, p.y - 3, p.w + 4, 16, 7); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = ga;
-  }
+  // 7 Ara (istek): belirip kaybolan taş yokken kesik çizgili iz çizilmez
   if (t === 's' && !p.used) {
     const g = ctx.createRadialGradient(cx, p.y - 22, 4, cx, p.y - 22, 70);
     g.addColorStop(0, `rgba(255,211,77,${0.38 + Math.sin(now * 4) * 0.1})`); g.addColorStop(1, 'rgba(255,211,77,0)');
