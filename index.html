@@ -824,6 +824,10 @@ const TX = {
     pw_magnet: 'Mıknatıs', pw_magnet_s: '250 m çekim', pw_magnet_d: '250 m boyunca altınlar uzaktan sana uçar.',
     pw_feather: 'Tüy', pw_feather_s: '8 sn süzülme', pw_feather_d: 'Düşerken yavaşça süzülürsün; yalnız düşerken harcanır.',
     pw_echo: 'Yankı', pw_echo_s: '6 dalga', pw_echo_d: 'Yeni yüksekliğe her 3. inişte şok dalgası: dikenleri söker, altınları toplar, o zıplamayı güçlendirir.',
+    pw_frost: 'Buz saati', pw_frost_s: '10 sn donma', pw_frost_d: 'Hareketli platformlar ve balıklar 10 saniye ağır çekime geçer, sen normal hızındasın.',
+    pw_luck: 'Şanslı merkez', pw_luck_s: '5 tam isabet', pw_luck_d: 'Yeni yükseklikte platformun tam ortasına konarsan +3 altın.',
+    pw_crys: 'Kristal', pw_crys_s: '4 tahta', pw_crys_d: 'Kırılan tahta ya da cama konunca kırılmaz, sağlam kristale döner.',
+    bullseye: 'Tam isabet! +{n}', crysOn: 'Kristal!',
     pw_heal: 'Can iksiri', pw_heal_s: '+300 can', pw_heal_d: '+300 can.', i_spring: 'Süper yay!', i_ring: 'Can simidi!', i_glue: 'Tutkal!',
     g_heal: 'Can iksiri', g_heal_d: '+300 can', g_pshield: 'Cep kalkanı', g_pshield_d: 'Sonraki tırmanışa kalkanla başla',
     passive: 'PASİF',
@@ -896,6 +900,10 @@ const TX = {
     pw_magnet: 'Magnet', pw_magnet_s: '250 m pull', pw_magnet_d: 'Coins fly to you from afar for 250 m.',
     pw_feather: 'Feather', pw_feather_s: '8 s glide', pw_feather_d: 'Glide down slowly; only used while falling.',
     pw_echo: 'Echo', pw_echo_s: '6 waves', pw_echo_d: 'Every 3rd landing at a new height sends a shockwave: clears spikes, grabs coins, boosts that jump.',
+    pw_frost: 'Frost clock', pw_frost_s: '10 s freeze', pw_frost_d: 'Moving platforms and fish go slow-motion for 10 seconds; you stay at full speed.',
+    pw_luck: 'Lucky center', pw_luck_s: '5 bullseyes', pw_luck_d: 'Land dead center of a platform at a new height for +3 coins.',
+    pw_crys: 'Crystal', pw_crys_s: '4 planks', pw_crys_d: 'Fragile planks and glass turn into solid crystal when you land.',
+    bullseye: 'Bullseye! +{n}', crysOn: 'Crystal!',
     pw_heal: 'Health potion', pw_heal_s: '+300 HP', pw_heal_d: '+300 HP.', i_spring: 'Super spring!', i_ring: 'Life ring!', i_glue: 'Glue!',
     g_heal: 'Health potion', g_heal_d: '+300 HP', g_pshield: 'Pocket shield', g_pshield_d: 'Start your next climb with a shield',
     passive: 'PASSIVE',
@@ -1332,7 +1340,11 @@ const POW = {
   glue:    { n: 5,   u: 'hit',  price: 10, item: 2,   icon: 'sk_cling',  col: '#7be35a' },
   feather: { n: 8,   u: 'sec',  price: 8,  item: 4,   icon: 'feather',   col: '#ffffff' },
   magnet:  { n: 250, u: 'm',    price: 8,  item: 120, icon: 'magnet',    col: '#ff9a5c' },
-  echo:    { n: 6,   u: 'hit',  price: 12,              icon: 'sk_echo',   col: '#c9a7ff' }
+  echo:    { n: 6,   u: 'hit',  price: 12,              icon: 'sk_echo',   col: '#c9a7ff' },
+  // 7 Ara (istek: "3 tane daha, 10 olsun"; ChatGPT + Codex): yalnız dükkânda
+  frost:   { n: 10,  u: 'sec',  price: 12,              icon: 'freeze',    col: '#9fe8ff' },
+  luck:    { n: 5,   u: 'hit',  price: 8,               icon: 'lucky',     col: '#7be35a' },
+  crys:    { n: 4,   u: 'hit',  price: 10,              icon: 'crystal',   col: '#b06bff' }
 };
 const ITEM_COL = { heart: '#ff6b7a', shield: '#7fd0ff', magnet: '#ff9a5c', feather: '#ffffff', spring: '#5dff9a', ring: '#ff6b6b', glue: '#7be35a' };
 const ITEM_GLYPH = { heart: '♥', shield: '◈', magnet: '⊂', feather: '☁', spring: '↟', ring: '◎', glue: '✋' };
@@ -1404,7 +1416,7 @@ let popT = 0, camIntro = 0, combo, comboT, bestCombo, score, coins, pows, iframe
 // Turdaki altın kasaya TEK SEFER geçer: bitiş, düello sonu, bağlantı kopması, menüye çıkış ya da yeni tur (reset) — hangisi önce gelirse (Codex)
 function bankRun() { if (!coinsBanked && coins > 0) { S.bank = (S.bank || 0) + coins; save(); } coinsBanked = true; }
 let nextMilestone, nextShopM, nextUpgM, nextCosM, chain, perfects, bounces, tapBuf, lastLandT, lastLandV, landedPerfect;
-let echoNext = false, rocketQ = 0, echoTop = 0;   // 7 Ara: bekleyen yankı/roket kalkışı; echoTop: yankının saydığı en yüksek iniş
+let echoNext = false, rocketQ = 0, echoTop = 0, luckTop = 0, pgt = 0;   // pgt: hareketli platform saati (Buz saati yavaşlatır)   // 7 Ara: bekleyen yankı/roket kalkışı; echoTop: yankının saydığı en yüksek iniş
 let upg, shakeA, freezeT, ghostRec, ghostPlay, runTypes, scoreF = 0, perfTop = 0, landPY = 0, edgeTop = 0;
 
 function reset() {
@@ -1420,7 +1432,7 @@ function reset() {
   items = []; parts = []; popups = []; waves = []; trail = []; fishes = []; fishT = 3; fishCD = 0; fishSave = 0;
   camY = -H * 0.7; maxY = 0; topGen = -40; elapsed = 0; gt = 0;
   upg = { h: 1, coin: 1, reach: 0, pow: 1, pull: 0, wide: 0, got: {} };   // h: zıplama yüksekliği çarpanı
-  echoNext = false; rocketQ = 0; echoTop = 0; P.boostT = 0; P.ringT = 0;
+  echoNext = false; rocketQ = 0; echoTop = 0; luckTop = 0; pgt = 0; P.boostT = 0; P.ringT = 0;
   bankRun(); combo = 0; comboT = 0; bestCombo = 0; score = 0; coins = 0; coinsBanked = false;
   pows = []; iframes = 0; hurtT = 0; lastLandY = 0; chain = 0; perfects = 0; bounces = 0;
   tapBuf = -9; lastLandT = -9; lastLandV = JUMP; landedPerfect = true; scoreF = 0; perfTop = 0; landPY = 0; edgeTop = 0;
@@ -1469,14 +1481,14 @@ function platMotion(p, hm, lo, hi, n) {
   if (k === 'v' && n < 2) k = 's';                                    // tek seçenekli sırada dikey yok: aralık zıplama sınırını aşmasın
   if (k === 'h') {
     const room = (hi - lo - p.w) / 2; if (room < 12) k = 's';
-    else { const amp = Math.min(room, 22 + m2 * 48); p.mo = { k, amp, x0: (lo + hi - p.w) / 2, per, ph }; p.x = p.mo.x0 + amp * Math.sin(gt * 6.283 / per + ph); return; }
+    else { const amp = Math.min(room, 22 + m2 * 48); p.mo = { k, amp, x0: (lo + hi - p.w) / 2, per, ph }; p.x = p.mo.x0 + amp * Math.sin(pgt * 6.283 / per + ph); return; }
   }
   if (k === 's') { p.mo = { k, w0: p.w, cx: p.x + p.w / 2, per, ph }; platMove(p); return; }
   p.mo = { k, amp: 8 + m2 * 6, y0: p.y, per, ph }; platMove(p);              // dikey ±8–14 px: en kötü aralık ~178 < zıplama 189
 }
 function platMove(p) {
   // ortak oyun saatiyle (gt): üretildiği an ekran boyuna göre değişse de iki cihazda aynı anda aynı yerde (Codex)
-  const o = p.mo, a = Math.sin(gt * 6.283 / o.per + o.ph), x = p.x, y = p.y, w = p.w;
+  const o = p.mo, a = Math.sin(pgt * 6.283 / o.per + o.ph), x = p.x, y = p.y, w = p.w;
   if (o.k === 'h') p.x = o.x0 + o.amp * a;
   else if (o.k === 'v') p.y = o.y0 + o.amp * a;
   else { p.w = o.w0 * (0.81 + 0.19 * a); p.x = o.cx - p.w / 2; }     // iki yandan birden: %62–100 genişlik
@@ -1629,7 +1641,7 @@ function stepFish(dt, camM) {
     f.t += dt; f.hit = Math.max(0, f.hit - dt);
     if (f.dead != null) { f.dead += dt; f.dvy += 900 * dt; f.y += f.dvy * dt; f.x += f.vx * 0.2 * dt; continue; }   // ezilen balık ters dönüp batar
     const mv = FISH_MV[f.k], jet = mv === 'jet' ? 0.3 + 1.7 * Math.max(0, Math.sin(f.t * 3.4)) ** 2 : mv === 'jelly' ? 0.4 + 1.2 * Math.max(0, Math.sin(f.t * 2.6)) : 1;
-    f.x += f.vx * jet * (f.hit > 0 ? 1.8 : 1) * dt;        // çarpınca ürküp hızlanır; itişle yüzenler atım atım ilerler
+    f.x += f.vx * jet * (f.hit > 0 ? 1.8 : 1) * dt * frostK();        // çarpınca ürküp hızlanır; itişle yüzenler atım atım ilerler
     if (!S.reduced && Math.random() < dt * 2.4) pfx(f.x - f.dir * f.w * 0.45, f.y - 2, { k: 'puff', vx: 0, vy: -30, g: -60, l: 0.8, l0: 0.8, s: fx(1.5, 3), c: 'rgba(210,240,255,.6)' });   // kabarcık (oyun zamanıyla)
     if (state !== 'play' || fishCD > 0 || f.hit > 0) continue;
     const ex = (P.x - f.x) / (f.w * 0.42 + R * 0.8), ey = (P.y - f.y) / (f.h * 0.38 + R * 0.8);
@@ -1766,6 +1778,7 @@ function popStep(dt) {                            // patlama anı: dünya durur,
   if ((popT -= dt) <= 0) endRun('pop');
 }
 const scoreMult = () => Math.min(3, 1 + Math.floor(combo / 10) * 0.5);
+const frostK = () => hasPow('frost') ? 0.3 : 1;     // Buz saati: çevre ×0,3
 const jumpMul = () => Math.sqrt(upg.h);              // kalıcı yükseklik çarpanı (Güçlü yaylar ×1,2)
 // 7 Ara: tek seferlik kalkış takviyeleri çarpılmaz, en büyüğü harcanır: roket ×2 > süper yay ×1,5 > yankı ×1,3 (yükseklik)
 const boostNow = () => rocketQ ? { h: 2, s: 'rocket' } : hasPow('spring') ? { h: 1.5, s: 'spring' } : echoNext ? { h: 1.3, s: 'echo' } : null;
@@ -1971,7 +1984,7 @@ function slingRelease() {
 function slingH(dt) {
   P.px = P.x;
   const sp = P.stand;
-  if (sp) { HD.fly = null; if (sp.type === 'm') P.x += sp.vx * dt; else if (sp.type === 'v') P.x += sp.dir * 55 * dt; }
+  if (sp) { HD.fly = null; if (sp.type === 'm') P.x += sp.vx * dt * frostK(); else if (sp.type === 'v') P.x += sp.dir * 55 * dt; }
   else {
     // orman: seçilen hedefe uçuş boyunca yönelim. Hareketli/salınan platform ya da tüyün yavaş düşüşü iniş anını ve
     // yerini değiştirir; kalan süre her karede o anki hız ve yerçekimiyle yeniden hesaplanır, yatay hız ona göre ayarlanır (Codex)
@@ -2168,13 +2181,14 @@ function step(dt) {
   if (state === 'pop') return popStep(dt);
   if (state !== 'play') return;
   if (freezeT > 0) { freezeT -= dt; hStep(dt); return; }   // vuruş duraksaması: dünya durur, parmağın kontrolü durmaz
-  gt += dt;
+  gt += dt; pgt += dt * frostK();
   elapsed += dt;
   playT += dt;
   iframes = Math.max(0, iframes - dt); hurtT = Math.max(0, hurtT - dt);
   shakeA *= Math.exp(-dt * 10);
 
-  if (hasPow('feather') && !P.stand && P.stick <= 0 && P.vy > 0) usePow('feather', dt);   // 7 Ara: yalnız düşerken harcanır
+  if (hasPow('feather') && !P.stand && P.stick <= 0 && P.vy > 0) usePow('feather', dt);
+  if (hasPow('frost')) usePow('frost', dt);   // 7 Ara: yalnız düşerken harcanır
   if (P.ringT > 0) P.ringT -= dt;
   if (P.boostT > 0) { P.boostT -= dt; if (!S.reduced && Math.random() < dt * 45) pfx(P.x + fx(-5, 5), P.y + R * 0.8, { k: 'puff', vx: fx(-30, 30), vy: fx(60, 160), g: -60, l: 0.45, s: fx(3, 6), c: P.boostC }); }
   if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
@@ -2230,7 +2244,7 @@ function stepVertical(dt) {
   for (const p of plats) {
     if (p.squish > 0) p.squish = Math.max(0, p.squish - dt * 5);
     if (p.type === 'j' && !p.broken && !S.reduced && Math.random() < dt * 0.9 && p.y > camY && p.y < camY + H) pfx(p.x + fx(6, p.w - 6), p.y + 9, { k: 'drop', vx: 0, vy: 10, g: 420, l: .9, s: 1.8, c: '#ffb21f' });
-    if (p.type === 'm') { p.x += p.vx * dt; if (p.x < 4 || p.x + p.w > W - 4) { p.vx *= -1; p.x = Math.max(4, Math.min(W - 4 - p.w, p.x)); } }
+    if (p.type === 'm') { p.x += p.vx * dt * frostK(); if (p.x < 4 || p.x + p.w > W - 4) { p.vx *= -1; p.x = Math.max(4, Math.min(W - 4 - p.w, p.x)); } }
     p.py = p.y;
     if (p.mo && !p.broken && p.fade <= 0) platMove(p);
     if (p.broken) { p.t += dt; p.y += 1200 * dt * p.t; continue; }
@@ -2314,11 +2328,17 @@ function stepVertical(dt) {
 }
 
 function land(p) {
+  if (hasPow('crys') && (p.type === 'c' || p.type === 'd') && !p.broken && !(p.fade > 0)) {   // Kristal: kırılmadan sağlam olur
+    p.type = 'n'; p.crys = 1; usePow('crys', 1); popup(P.x, P.y - 26, t('crysOn'), '#c9a7ff'); SFX.skill(); ring(p.x + p.w / 2, p.y + 5, p.w * 0.7, '190,140,255');
+  }
   const impact = P.vy, ft = p.type;
   P.y = p.y - R;
   // zıplama gücü: platform türü × yükseltme + çarpma hızından küçük katkı
   // 7 Ara: yeni yüksekliğe her 3. inişte yankı dalgası; bu kalkışı da güçlendirir (sapanda sonraki atışı)
   if (hasPow('echo') && p.y < echoTop - 4 && p.type !== 'x') { echoTop = p.y; const q = powOf('echo'); if (++q.k % 3 === 0) { shockwave(P.x, p.y, 220, false); echoNext = true; usePow('echo', 1); } }
+  if (hasPow('luck') && p.y < luckTop - 4 && !'xgs'.includes(p.type) && Math.abs(P.x - (p.x + p.w / 2)) <= p.w * 0.15) {   // Şanslı merkez
+    luckTop = p.y; usePow('luck', 1); coins += 3; S.st.coins += 3; popup(P.x, P.y - 34, t('bullseye', { n: 3 }), '#ffd34d'); SFX.coin(); burst(P.x, p.y, '#ffd34d', 10); buzz(15);
+  }
   const bst = standOn() || p.type === 'p' || p.type === 'x' || p.type === 'j' ? null : takeBoost();   // trambolin/diken kendi fırlatır; bal kopunca (Codex)
   let v = JUMP * PT[p.type].f * jumpMul() * (bst ? bst.v : 1) + Math.min(80, impact * 0.05);
   P.onIce = p.type === 'i';
@@ -3067,6 +3087,16 @@ function drawDeep(a) {
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 
 // Platform: renk + şekil işareti (renk körlüğü dostu)
+function platGlow(p, now) {                         // 7 Ara: kristal tahta mor ışıltı, Buz saatinde hareketli platform buz mavisi
+  const fr = hasPow('frost') && (p.type === 'm' || p.mo) && !p.broken;
+  if (!p.crys && !fr) return;
+  const sh = (now * 0.8 + p.x * 0.01) % 1;
+  ctx.save(); rr(p.x, p.y - 1, p.w, 13, 6); ctx.clip();
+  ctx.fillStyle = p.crys ? 'rgba(176,107,255,.38)' : 'rgba(159,232,255,.42)'; ctx.fillRect(p.x, p.y - 1, p.w, 13);
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); const sx = p.x - 20 + sh * (p.w + 40);
+  ctx.moveTo(sx, p.y - 1); ctx.lineTo(sx + 8, p.y - 1); ctx.lineTo(sx - 2, p.y + 12); ctx.lineTo(sx - 10, p.y + 12); ctx.fill();
+  ctx.restore();
+}
 function drawPlat(p, now) {
   if (p.type === 'g') {
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, p.y, W, 600);
@@ -3080,7 +3110,7 @@ function drawPlat(p, now) {
   }
   // dünyaya özel platform görselleri (5 Ara, istek): ormanda dikenli = tahta üstü dikenler; çölde taş = yosunsuz kumtaşı
   const alt = (WPLAT[WORLD.id] || {})[p.type], sp = PLAT[alt && PLAT[alt] ? alt : p.type];
-  if (sp) return drawPlatRich(p, sp, now);
+  if (sp) { drawPlatRich(p, sp, now); platGlow(p, now); return; }
   if (p.type === 's') {
     const cx = p.x + p.w / 2;
     if (!p.used) {                                     // davetkâr ışık halkası
