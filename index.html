@@ -2139,7 +2139,7 @@ function genUpTo(yTop) {
     const hm = -topGen / PX_PER_M;
     if (mode === 'endless' && hm >= nextShopM) {
       nextShopM += SHOP_EVERY;
-      plats.push({ x: (W - 130) / 2 + rnd(-60, 60), y: topGen, w: 130, type: 's', vx: 0, used: false });
+      plats.push({ x: (W - 65) / 2 + rnd(-60, 60), y: topGen, w: 65, type: 's', vx: 0, used: false });   // 7 Ara (istek): taban yarıya indi (130 → 65)
       continue;
     }
     // sıra: yatayda 1-3 seçenek (yükseldikçe tek platformlu sıralar artar); her platform kendi şeridinde, üst üste binmez
