@@ -3826,7 +3826,7 @@ function drawPlatRich(p, sp, now) {
 function drawItem(it, now) {
   const y = it.y + Math.sin(now * 3 + it.bob) * 3;
   if (it.type === 'coin') {
-    const sx = Math.abs(Math.cos(now * 3 + it.bob)) * 0.85 + 0.15;
+    const sx = 1;                                     // 7 Ara (istek): altın dönmesin, yanlara uzayıp kısalmasın; yalnız hafif süzülür
     if (ICON.coin) { ctx.drawImage(ICON.coin, it.x - 8 * sx, y - 8, 16 * sx, 16); return; }
     ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.ellipse(it.x, y, 7 * sx, 7, 0, 0, 7); ctx.fill();
     ctx.strokeStyle = '#a87a00'; ctx.lineWidth = 1; ctx.stroke();
