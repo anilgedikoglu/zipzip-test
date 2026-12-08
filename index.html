@@ -433,6 +433,9 @@
   .dFind .btn { min-width: 0; height: 50px; padding: 0 16px; display: flex; align-items: center; gap: 6px; font-size: 16px;
     box-shadow: inset 0 -4px 0 rgba(150,95,0,.42); }
   .dFind .btn svg { width: 18px; height: 18px; fill: currentColor; }
+  .dFee { margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: rgba(255,211,77,.12); border: 1px solid rgba(255,211,77,.35); color: #ffe39a; font-size: 13px; font-weight: 800; text-align: center; }
+  .dFee.poor { background: rgba(255,90,90,.12); border-color: rgba(255,110,110,.4); color: #ffb3b3; }
+  .dRowP.poor em { opacity: .45; }
   .dHead { width: 100%; display: flex; align-items: center; gap: 8px; margin: 18px 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; opacity: .85; }
   .dHead i { width: 8px; height: 8px; border-radius: 50%; background: #5dff9a; box-shadow: 0 0 8px #5dff9a; }
   .dHead b { margin-left: auto; color: var(--gold); }
@@ -889,6 +892,7 @@
     <div class="stx">
       <div class="stHead"><img src="icons/m_duel.png" alt=""><h2 data-t="navDuel"></h2></div>
       <div class="info dSub" data-t="duelAskSub"></div>
+      <div class="dFee" id="dFee"></div>
       <form class="dFind" id="dFind" autocomplete="off"><input type="text" id="dNick" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span data-t="dSend"></span></button></form>
       <div class="dHead"><i></i><span data-t="dOnline"></span><b id="dCount"></b></div>
       <div class="dList" id="dList"></div>
@@ -1185,16 +1189,16 @@ const TX = {
 };
 // 8 Ara: düello devamı, davet cevabı, rütbeler, üç sekmeli grafik
 const TX_ADD = {
-  tr: {"dCont": "Devam et", "dContC": "{n} altın", "dBusyS": "Müsait değil", "dNoS": "Reddetti", "g1": "Yeni", "g2": "Amatör", "g3": "Çırak", "g4": "Kalfa", "g5": "Usta", "g6": "Büyükusta", "g7": "Ordinaryüs", "g8": "Efsane", "g9": "Ölümsüz", "gUp": "Yeni rütbe!", "gOk": "Harika!", "gRank": "Rütben", "gNext": "Sonraki: {g} · %{p}", "recTop": "En yüksek 10 tırmanışın", "recRank": "Sıralamadaki yerin", "rkYou": "Sen {v} · ilk %{p}", "rkTop": "Zirve {v}"},
-  en: {"dCont": "Continue", "dContC": "{n} coins", "dBusyS": "Not available", "dNoS": "Declined", "g1": "Rookie", "g2": "Amateur", "g3": "Apprentice", "g4": "Journeyman", "g5": "Master", "g6": "Grandmaster", "g7": "Virtuoso", "g8": "Legend", "g9": "Immortal", "gUp": "New rank!", "gOk": "Awesome!", "gRank": "Your rank", "gNext": "Next: {g} · {p}%", "recTop": "Your top 10 climbs", "recRank": "Your place in the rankings", "rkYou": "You {v} · top {p}%", "rkTop": "Peak {v}"},
-  pt: {"dCont": "Continuar", "dContC": "{n} moedas", "dBusyS": "Ocupado", "dNoS": "Recusado", "g1": "Novato", "g2": "Amador", "g3": "Aprendiz", "g4": "Veterano", "g5": "Mestre", "g6": "Grão-Mestre", "g7": "Virtuose", "g8": "Lenda", "g9": "Imortal", "gUp": "Novo título!", "gOk": "Demais!", "gRank": "Seu título", "gNext": "Próximo: {g} · {p}%", "recTop": "Suas 10 melhores subidas", "recRank": "Sua posição no ranking", "rkYou": "Você {v} · top {p}%", "rkTop": "Topo {v}"},
-  es: {"dCont": "Continuar", "dContC": "{n} monedas", "dBusyS": "Ocupado", "dNoS": "Rechazado", "g1": "Novato", "g2": "Aficionado", "g3": "Aprendiz", "g4": "Veterano", "g5": "Maestro", "g6": "Gran Maestro", "g7": "Virtuoso", "g8": "Leyenda", "g9": "Inmortal", "gUp": "¡Nuevo rango!", "gOk": "¡Genial!", "gRank": "Tu rango", "gNext": "Siguiente: {g} · {p}%", "recTop": "Tus 10 mejores ascensos", "recRank": "Tu posición en el ranking", "rkYou": "Tú {v} · top {p}%", "rkTop": "Cima {v}"},
-  ja: {"dCont": "続ける", "dContC": "{n}コイン", "dBusyS": "取込中", "dNoS": "辞退", "g1": "初心者", "g2": "初級者", "g3": "見習い", "g4": "熟練者", "g5": "達人", "g6": "名人", "g7": "超人", "g8": "伝説", "g9": "不滅", "gUp": "ランクアップ！", "gOk": "やった！", "gRank": "現在のランク", "gNext": "次：{g} · {p}%", "recTop": "自己ベスト10", "recRank": "ランキングでの順位", "rkYou": "あなた {v} · 上位{p}%", "rkTop": "最高 {v}"},
-  id: {"dCont": "Lanjut", "dContC": "{n} koin", "dBusyS": "Sibuk", "dNoS": "Ditolak", "g1": "Pemula", "g2": "Amatir", "g3": "Murid", "g4": "Veteran", "g5": "Master", "g6": "Grandmaster", "g7": "Maestro", "g8": "Legenda", "g9": "Abadi", "gUp": "Rank baru!", "gOk": "Keren!", "gRank": "Rank kamu", "gNext": "Berikutnya: {g} · {p}%", "recTop": "10 pendakian terbaikmu", "recRank": "Posisimu di papan peringkat", "rkYou": "Kamu {v} · top {p}%", "rkTop": "Puncak {v}"},
-  de: {"dCont": "Weiter", "dContC": "{n} Münzen", "dBusyS": "Beschäftigt", "dNoS": "Abgelehnt", "g1": "Neuling", "g2": "Amateur", "g3": "Lehrling", "g4": "Geselle", "g5": "Meister", "g6": "Großmeister", "g7": "Virtuose", "g8": "Legende", "g9": "Unsterblich", "gUp": "Neuer Rang!", "gOk": "Klasse!", "gRank": "Dein Rang", "gNext": "Nächster: {g} · {p}%", "recTop": "Deine 10 besten Aufstiege", "recRank": "Dein Platz in der Rangliste", "rkYou": "Du {v} · Top {p}%", "rkTop": "Gipfel {v}"},
-  ko: {"dCont": "계속하기", "dContC": "코인 {n}개", "dBusyS": "참여 불가", "dNoS": "거절됨", "g1": "새내기", "g2": "아마추어", "g3": "수련생", "g4": "숙련자", "g5": "달인", "g6": "대가", "g7": "초월자", "g8": "전설", "g9": "불멸", "gUp": "등급 상승!", "gOk": "최고예요!", "gRank": "내 등급", "gNext": "다음: {g} · {p}%", "recTop": "나의 최고 기록 10개", "recRank": "랭킹 내 순위", "rkYou": "나 {v} · 상위 {p}%", "rkTop": "최고 {v}"},
-  fr: {"dCont": "Continuer", "dContC": "{n} pièces", "dBusyS": "Occupé", "dNoS": "Refusé", "g1": "Novice", "g2": "Amateur", "g3": "Apprenti", "g4": "Confirmé", "g5": "Maître", "g6": "Grand maître", "g7": "Virtuose", "g8": "Légende", "g9": "Immortel", "gUp": "Nouveau rang !", "gOk": "Génial !", "gRank": "Ton rang", "gNext": "Suivant : {g} · {p} %", "recTop": "Tes 10 meilleures ascensions", "recRank": "Ta place au classement", "rkYou": "Toi {v} · top {p} %", "rkTop": "Sommet {v}"},
-  zh: {"dCont": "繼續", "dContC": "{n} 枚金幣", "dBusyS": "忙碌中", "dNoS": "已拒絕", "g1": "新手", "g2": "業餘", "g3": "學徒", "g4": "熟手", "g5": "大師", "g6": "宗師", "g7": "超凡", "g8": "傳奇", "g9": "不朽", "gUp": "段位提升！", "gOk": "太棒了！", "gRank": "你的段位", "gNext": "下一階：{g} · {p}%", "recTop": "你的前10名紀錄", "recRank": "你的排行榜名次", "rkYou": "你 {v} · 前 {p}%", "rkTop": "最高 {v}"}
+  tr: {"dCont": "Devam et", "dContC": "{n} altın", "dBusyS": "Müsait değil", "dNoS": "Reddetti", "g1": "Yeni", "g2": "Amatör", "g3": "Çırak", "g4": "Kalfa", "g5": "Usta", "g6": "Büyükusta", "g7": "Ordinaryüs", "g8": "Efsane", "g9": "Ölümsüz", "gUp": "Yeni rütbe!", "gOk": "Harika!", "gRank": "Rütben", "gNext": "Sonraki: {g} · %{p}", "recTop": "En yüksek 10 tırmanışın", "recRank": "Sıralamadaki yerin", "rkYou": "Sen {v} · ilk %{p}", "rkTop": "Zirve {v}", "dFee": "Katılım {f} altın · Kazanan {p} altın alır", "dPoor": "Düello için {n} altın gerekir", "dPrize": "+{n} altın ödül!", "dRefund": "Katılım ücreti iade: {n} altın"},
+  en: {"dCont": "Continue", "dContC": "{n} coins", "dBusyS": "Not available", "dNoS": "Declined", "g1": "Rookie", "g2": "Amateur", "g3": "Apprentice", "g4": "Journeyman", "g5": "Master", "g6": "Grandmaster", "g7": "Virtuoso", "g8": "Legend", "g9": "Immortal", "gUp": "New rank!", "gOk": "Awesome!", "gRank": "Your rank", "gNext": "Next: {g} · {p}%", "recTop": "Your top 10 climbs", "recRank": "Your place in the rankings", "rkYou": "You {v} · top {p}%", "rkTop": "Peak {v}", "dFee": "Entry {f} coins · Winner gets {p}", "dPoor": "You need {n} coins to duel", "dPrize": "+{n} coins prize!", "dRefund": "Entry fee refunded: {n} coins"},
+  pt: {"dCont": "Continuar", "dContC": "{n} moedas", "dBusyS": "Ocupado", "dNoS": "Recusado", "g1": "Novato", "g2": "Amador", "g3": "Aprendiz", "g4": "Veterano", "g5": "Mestre", "g6": "Grão-Mestre", "g7": "Virtuose", "g8": "Lenda", "g9": "Imortal", "gUp": "Novo título!", "gOk": "Demais!", "gRank": "Seu título", "gNext": "Próximo: {g} · {p}%", "recTop": "Suas 10 melhores subidas", "recRank": "Sua posição no ranking", "rkYou": "Você {v} · top {p}%", "rkTop": "Topo {v}", "dFee": "Entrada {f} moedas · Quem vencer leva {p}", "dPoor": "Você precisa de {n} moedas para duelar", "dPrize": "+{n} moedas de prêmio!", "dRefund": "Entrada devolvida: {n} moedas"},
+  es: {"dCont": "Continuar", "dContC": "{n} monedas", "dBusyS": "Ocupado", "dNoS": "Rechazado", "g1": "Novato", "g2": "Aficionado", "g3": "Aprendiz", "g4": "Veterano", "g5": "Maestro", "g6": "Gran Maestro", "g7": "Virtuoso", "g8": "Leyenda", "g9": "Inmortal", "gUp": "¡Nuevo rango!", "gOk": "¡Genial!", "gRank": "Tu rango", "gNext": "Siguiente: {g} · {p}%", "recTop": "Tus 10 mejores ascensos", "recRank": "Tu posición en el ranking", "rkYou": "Tú {v} · top {p}%", "rkTop": "Cima {v}", "dFee": "Entrada {f} monedas · El ganador se lleva {p}", "dPoor": "Necesitas {n} monedas para el duelo", "dPrize": "¡+{n} monedas de premio!", "dRefund": "Entrada devuelta: {n} monedas"},
+  ja: {"dCont": "続ける", "dContC": "{n}コイン", "dBusyS": "取込中", "dNoS": "辞退", "g1": "初心者", "g2": "初級者", "g3": "見習い", "g4": "熟練者", "g5": "達人", "g6": "名人", "g7": "超人", "g8": "伝説", "g9": "不滅", "gUp": "ランクアップ！", "gOk": "やった！", "gRank": "現在のランク", "gNext": "次：{g} · {p}%", "recTop": "自己ベスト10", "recRank": "ランキングでの順位", "rkYou": "あなた {v} · 上位{p}%", "rkTop": "最高 {v}", "dFee": "参加費 {f}コイン · 勝者は {p}コイン", "dPoor": "対決には {n}コインが必要です", "dPrize": "賞金 +{n}コイン！", "dRefund": "参加費を返却：{n}コイン"},
+  id: {"dCont": "Lanjut", "dContC": "{n} koin", "dBusyS": "Sibuk", "dNoS": "Ditolak", "g1": "Pemula", "g2": "Amatir", "g3": "Murid", "g4": "Veteran", "g5": "Master", "g6": "Grandmaster", "g7": "Maestro", "g8": "Legenda", "g9": "Abadi", "gUp": "Rank baru!", "gOk": "Keren!", "gRank": "Rank kamu", "gNext": "Berikutnya: {g} · {p}%", "recTop": "10 pendakian terbaikmu", "recRank": "Posisimu di papan peringkat", "rkYou": "Kamu {v} · top {p}%", "rkTop": "Puncak {v}", "dFee": "Biaya {f} koin · Pemenang dapat {p}", "dPoor": "Butuh {n} koin untuk duel", "dPrize": "Hadiah +{n} koin!", "dRefund": "Biaya dikembalikan: {n} koin"},
+  de: {"dCont": "Weiter", "dContC": "{n} Münzen", "dBusyS": "Beschäftigt", "dNoS": "Abgelehnt", "g1": "Neuling", "g2": "Amateur", "g3": "Lehrling", "g4": "Geselle", "g5": "Meister", "g6": "Großmeister", "g7": "Virtuose", "g8": "Legende", "g9": "Unsterblich", "gUp": "Neuer Rang!", "gOk": "Klasse!", "gRank": "Dein Rang", "gNext": "Nächster: {g} · {p}%", "recTop": "Deine 10 besten Aufstiege", "recRank": "Dein Platz in der Rangliste", "rkYou": "Du {v} · Top {p}%", "rkTop": "Gipfel {v}", "dFee": "Einsatz {f} Münzen · Sieger bekommt {p}", "dPoor": "Du brauchst {n} Münzen für ein Duell", "dPrize": "+{n} Münzen Preisgeld!", "dRefund": "Einsatz zurück: {n} Münzen"},
+  ko: {"dCont": "계속하기", "dContC": "코인 {n}개", "dBusyS": "참여 불가", "dNoS": "거절됨", "g1": "새내기", "g2": "아마추어", "g3": "수련생", "g4": "숙련자", "g5": "달인", "g6": "대가", "g7": "초월자", "g8": "전설", "g9": "불멸", "gUp": "등급 상승!", "gOk": "최고예요!", "gRank": "내 등급", "gNext": "다음: {g} · {p}%", "recTop": "나의 최고 기록 10개", "recRank": "랭킹 내 순위", "rkYou": "나 {v} · 상위 {p}%", "rkTop": "최고 {v}", "dFee": "참가비 코인 {f}개 · 승자는 {p}개", "dPoor": "대결하려면 코인 {n}개가 필요해요", "dPrize": "상금 +{n} 코인!", "dRefund": "참가비 환불: 코인 {n}개"},
+  fr: {"dCont": "Continuer", "dContC": "{n} pièces", "dBusyS": "Occupé", "dNoS": "Refusé", "g1": "Novice", "g2": "Amateur", "g3": "Apprenti", "g4": "Confirmé", "g5": "Maître", "g6": "Grand maître", "g7": "Virtuose", "g8": "Légende", "g9": "Immortel", "gUp": "Nouveau rang !", "gOk": "Génial !", "gRank": "Ton rang", "gNext": "Suivant : {g} · {p} %", "recTop": "Tes 10 meilleures ascensions", "recRank": "Ta place au classement", "rkYou": "Toi {v} · top {p} %", "rkTop": "Sommet {v}", "dFee": "Mise {f} pièces · Le gagnant remporte {p}", "dPoor": "Il te faut {n} pièces pour un duel", "dPrize": "+{n} pièces de prime !", "dRefund": "Mise remboursée : {n} pièces"},
+  zh: {"dCont": "繼續", "dContC": "{n} 枚金幣", "dBusyS": "忙碌中", "dNoS": "已拒絕", "g1": "新手", "g2": "業餘", "g3": "學徒", "g4": "熟手", "g5": "大師", "g6": "宗師", "g7": "超凡", "g8": "傳奇", "g9": "不朽", "gUp": "段位提升！", "gOk": "太棒了！", "gRank": "你的段位", "gNext": "下一階：{g} · {p}%", "recTop": "你的前10名紀錄", "recRank": "你的排行榜名次", "rkYou": "你 {v} · 前 {p}%", "rkTop": "最高 {v}", "dFee": "報名費 {f} 金幣 · 勝者得 {p}", "dPoor": "對決需要 {n} 枚金幣", "dPrize": "獎金 +{n} 金幣！", "dRefund": "已退還報名費：{n} 枚金幣"}
 };
 for (const k in TX_ADD) Object.assign(TX[k], TX_ADD[k]);
 const t = (k, v = {}) => ((TX[S.lang] || TX.en)[k] ?? (S.lang === 'tr' ? TX.tr[k] : TX.en[k]) ?? TX.tr[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
@@ -5167,7 +5171,8 @@ function renderPeers() {
 }
 function duelInvite(id) {
   const p = NET.peers.get(id) || BOTS.get(id); if (!p || duel.on || duel.inv || state !== 'menu' && state !== 'duelover') return;   // aynı anda tek davet (Codex)
-  if (duel.rej && duel.rej.id === id) return;                    // "Müsait değil/Reddetti" yazısı 2 sn sürer
+  if (duel.rej && duel.rej.id === id) return;
+  if (duelPoor()) { banner(t('dPoor', { n: nfmt(duelFee()) })); SFX.hurt && SFX.hurt(); return; }   // katılım ücreti yetmiyor                    // "Müsait değil/Reddetti" yazısı 2 sn sürer
   duel.inv = { id, nick: p.nick, t: performance.now() }; renderPeers(); duelSend({ t: 'inv' }, id);
 }
 /* ---- 6 Ara (istek): Düello sekmesi. Liste: aynı ağdaki gerçek oyuncular önce, 10'a kadar dile özel adlı rakiplerle dolar.
@@ -5245,10 +5250,11 @@ function renderDuel() {
   const el = $('dList'); if (!el) return;
   const list = [...NET.peers.values(), ...BOTS.values()].slice(0, 10);
   $('dCount').textContent = nfmt(onlineCount());
+  const fe = $('dFee'), poor = duelPoor(); fe.textContent = t('dFee', { f: nfmt(duelFee()), p: nfmt(duelPrize()) }); fe.classList.toggle('poor', poor);
   el.textContent = '';
   for (const p of list) {
     const b = document.createElement('button'), wait = duel.inv && duel.inv.id === p.id, rj = duel.rej && duel.rej.id === p.id ? duel.rej.k : '';
-    b.className = 'dRowP' + (wait ? ' wait' : '') + (rj ? ' rej' + (rj === 'busy' ? ' busy' : '') : ''); b.dataset.go = 'invite'; b.dataset.id = p.id;
+    b.className = 'dRowP' + (wait ? ' wait' : '') + (rj ? ' rej' + (rj === 'busy' ? ' busy' : '') : '') + (poor && !wait && !rj ? ' poor' : ''); b.dataset.go = 'invite'; b.dataset.id = p.id;
     const nm = document.createElement('span'); nm.className = 'pn'; nm.textContent = p.nick;
     const sm = document.createElement('small'); sm.textContent = '● ' + t('dIn'); nm.appendChild(sm);
     const em = document.createElement('em'); em.textContent = wait ? t('duelWait') : rj ? t(rj === 'busy' ? 'dBusyS' : 'dNoS') : t('dRace');
@@ -5334,7 +5340,7 @@ function duelMsg(m) {
   if (duel.on && duel.opp && from === duel.opp.id) { duel.lastRx = performance.now(); duel.opp.nick = nick; duel.opp.ch = ch; duel.opp.wun = wun; if (gr) duel.opp.gr = gr; }
   switch (m.t) {
     case 'inv':
-      if (duel.on || !advertise() || duel.ask) return duelSend({ t: 'busy' }, from);
+      if (duel.on || !advertise() || duel.ask || duelPoor()) return duelSend({ t: 'busy' }, from);
       if (duel.inv && duel.inv.id === from) {                    // ikisi aynı anda davet etti: küçük kimlik ev sahibi
         duel.inv = null; duelBegin({ id: from, nick, ch, wun, gr }, S.nid < from); return; }
       duel.ask = { id: from, nick, ch, wun, gr, t: performance.now() }; $('dAskT').textContent = t('duelAsk', { n: nick }); show('duelAsk'); SFX.combo(); haptic('medium');
@@ -5376,10 +5382,17 @@ function duelMsg(m) {
     case 'bye': duelBroken('duelLeft'); break;
   }
 }
+/* 8 Ara (istek): düello katılım ücreti rütbeye göre 50, 100, 150…; 3 oyunluk düelloyu kazanan 300, 600, 900… alır.
+   Ücret düello başlarken düşer; berabere biterse ya da rakip ayrılırsa/bağlantı koparsa geri verilir. */
+const duelFee = () => 50 * Math.max(1, S.grade || rankOf()), duelPrize = () => 300 * Math.max(1, S.grade || rankOf());
+const duelPoor = () => (S.bank || 0) < duelFee();
+function duelRefund() { if (duel.fee) { S.bank = (S.bank || 0) + duel.fee; duel.fee = 0; save(); } }
 function duelBegin(opp, host) {
+  if (duelPoor()) { duelSend({ t: 'bye' }, opp.id); duel.inv = null; banner(t('dPoor', { n: nfmt(duelFee()) })); renderPeers(); return; }   // davetten sonra altın harcandı (Codex P2)
   if (!opp.gr && BOTS.has(opp.id)) opp.gr = BOTS.get(opp.id).gr;   // rakibin rozeti sonuç tablosunda da görünsün
   clearTimeout(duel.nextTO);
   duel = { on: true, host, opp, inv: null, ask: null, round: 0, wins: [0, 0], res: [], me: null, op: null, seed: 1, lastRx: performance.now(), nextTO: 0, sentT: 0, pending: null, waitGo: null, waitT: 0 };
+  duel.fee = duelFee(); duel.prize = duelPrize(); S.bank = (S.bank || 0) - duel.fee; save();
   netSync(); renderPeers();
   dResShow({ title: t('duelVsT', { n: opp.nick }), big: t('duelStarting'), note: '', final: false });
   if (host) duel.nextTO = setTimeout(duelHostNext, 1600);
@@ -5447,16 +5460,20 @@ function duelFinal() {
   const [a, b] = duel.wins, sm = duel.res.reduce((s, r) => s + r.me.m, 0), so = duel.res.reduce((s, r) => s + r.op.m, 0);
   const w = a > b ? 0 : a < b ? 1 : sm > so ? 0 : sm < so ? 1 : -1;
   state = 'duelover'; duel.on = false; clearTimeout(duel.nextTO); netSync();
-  dResShow({ title: t('duelChamp'), big: w < 0 ? t('duelDraw') : w === 0 ? t('duelYouWon') : t('duelWonBy', { n: duel.opp.nick }), note: '', final: true, win: w });
+  let note = '';
+  if (w === 0 && duel.prize) { S.bank = (S.bank || 0) + duel.prize; note = t('dPrize', { n: nfmt(duel.prize) }); duel.fee = 0; save(); }
+  else if (w < 0 && duel.fee) { note = t('dRefund', { n: nfmt(duel.fee) }); duelRefund(); }
+  dResShow({ title: t('duelChamp'), big: w < 0 ? t('duelDraw') : w === 0 ? t('duelYouWon') : t('duelWonBy', { n: duel.opp.nick }), note, final: true, win: w });
   if (w === 0) { SFX.goal(); buzz([30, 40, 30]); confetti(); } else if (w === 1) SFX.hurt();
 }
 function duelBroken(key) {
   if (!duel.on) return;
   const nick = duel.opp ? duel.opp.nick : '';
+  const fee = duel.fee; duelRefund();
   duel.on = false; clearTimeout(duel.nextTO); bankRun();   // bağlantı koptu: turdaki altın kaybolmasın (Codex)
   if (['play', 'count', 'paused', 'pop', 'duelwait'].includes(state) || $('duelRes').classList.contains('on')) { state = 'duelover'; windOn(false); }
   else if (state !== 'duelover') { netSync(); return; }
-  dResShow({ title: t('duelChamp'), big: t(key, { n: nick }), note: '', final: true, win: -2 });
+  dResShow({ title: t('duelChamp'), big: t(key, { n: nick }), note: fee ? t('dRefund', { n: nfmt(fee) }) : '', final: true, win: -2 });
   netSync();
 }
 function duelLeave() {
@@ -5609,7 +5626,7 @@ document.addEventListener('click', e => {
     menu();
   }
   else if (go === 'invite') duelInvite(b.dataset.id);
-  else if (go === 'duelyes') { const a = duel.ask; duel.ask = null; if (a) { duelSend({ t: 'acc' }, a.id); duelBegin(a, false); } else show('menu'); }
+  else if (go === 'duelyes') { const a = duel.ask; duel.ask = null; if (a && duelPoor()) { duelSend({ t: 'busy' }, a.id); banner(t('dPoor', { n: nfmt(duelFee()) })); show('menu'); } else if (a) { duelSend({ t: 'acc' }, a.id); duelBegin(a, false); } else show('menu'); }
   else if (go === 'duelno') { const a = duel.ask; duel.ask = null; if (a) duelSend({ t: 'no' }, a.id); if (state === 'duelover') show('duelRes'); else show('menu'); }
   else if (go === 'duelcont') duelCont();
   else if (go === 'gradeok') gradeClose();
