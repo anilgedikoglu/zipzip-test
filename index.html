@@ -655,6 +655,7 @@
   .tog.on::after { transform: translateX(22px); }
   .tog.txt { width: auto; min-width: 92px; height: 32px; padding: 0 12px; font-size: 14px; color: var(--ink); background: var(--gold); }
   .tog.txt::after { display: none; }
+  .lnk[hidden] { display: none; }   /* reklam gizlilik düğmesi yalnız UMP gerektirince */
   .lnk { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.08);
     background: none; color: #fff; font-size: 15.5px; font-weight: 700; text-align: left; transition: transform .08s ease-out; }
   .lnk:last-child { border-bottom: 0; }
@@ -868,6 +869,7 @@
     <div class="panel">
       <div class="set"><span data-t="nick"></span> <input type="text" id="nick" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>
       <div class="set"><span data-t="sound"></span> <button class="tog" id="tSound"></button></div>
+      <div class="set"><span data-t="musicVol"></span> <input type="range" id="mvol" min="0" max="1" step="0.05"></div>
       <div class="set"><span data-t="volume"></span> <input type="range" id="vol" min="0" max="1" step="0.05"></div>
       <div class="set"><span data-t="vibration"></span> <button class="tog" id="tVib"></button></div>
       <div class="set"><span data-t="sensitivity"></span> <input type="range" id="sens" min="0.6" max="2.2" step="0.1"></div>
@@ -879,7 +881,7 @@
       <button class="lnk" data-go="rate"><img src="icons/m_rate.png" alt=""><span data-t="rateUs"></span><i>›</i></button>
       <button class="lnk" data-go="support"><img src="icons/m_settings.png" alt=""><span data-t="support"></span><i>›</i></button>
       <button class="lnk" data-go="privacy"><img src="icons/g_pshield.png" alt=""><span data-t="privacy"></span><i>›</i></button>
-      <button class="lnk" data-go="adprivacy" id="adPrivBtn" hidden><img src="icons/g_pshield.png" alt=""><span data-t="adPrivacy"></span><i>›</i></button>
+      <button class="lnk" data-go="adprivacy" id="adPrivBtn" hidden><img src="icons/shield.png" alt=""><span data-t="adPrivacy"></span><i>›</i></button>
     </div>
     <div class="prow one">
       <button class="btn ghost" data-go="resetrec" id="resetBtn" data-t="resetRec"></button>
@@ -921,7 +923,7 @@ const S = Object.assign({
   pocket: [], pocketShield: false, unlocked: ['dj'], skins: ['classic'], skin: 'classic', titles: [], ghosts: {},
   st: { dist: 0, bounces: 0, maxCombo: 0, runs: 0, coins: 0, pickups: 0, perfects: 0, types: {} },
   // mağaza uygulamasında ses açık başlar; tarayıcıda kapalı
-  sound: !!window.HoptopApp, vol: 0.6, vib: true, sens: 1.3, lang: 'tr', bigui: false, reduced: false
+  sound: !!window.HoptopApp, vol: 0.6, mvol: 0.6, vib: true, sens: 1.3, lang: 'tr', bigui: false, reduced: false
 }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch { return {}; } })());
 try { if (!localStorage.getItem(SAVE_KEY) && !/^tr/i.test(navigator.language || 'tr')) S.lang = 'en'; } catch {}
 if (Array.isArray(S.race)) { S.race1000 = S.race; delete S.race; }     // eski kayıt
@@ -936,6 +938,7 @@ if (typeof S.char !== 'string' || !S.chars.includes(S.char)) S.char = 'top';
 if (typeof S.bank !== 'number' || !isFinite(S.bank) || S.bank < 0) S.bank = Math.max(0, +S.st.coins || 0);      // 1.3.2: kalıcı altın kasası (eski oyunculara toplanan altın hediye)
 if (!S.titles) S.titles = [];
 if (!S.seenT) S.seenT = [];
+if (!(S.mvol >= 0 && S.mvol <= 1)) S.mvol = 0.6;   // 8 Ara: ayrı müzik ses düzeyi
 if (!(S.wn >= 0)) S.wn = 0;                     // 1.3.1: sıradaki dünya
 if (!Array.isArray(S.wun)) S.wun = ['sehir'];   // 8 Ara: açılmış dünyalar (orman 2000, çöl 4000, deniz 8000 altın)
 const ADS = { ready: false, used: false, busy: false, reason: '', left: 0, raf: 0, sim: /[?&]adtest\b/.test(location.search) };   // 8 Ara: ödüllü reklam durumu (reset() erken çağrılır)
@@ -970,7 +973,7 @@ const TX = {
     upgTitle: '{m} m ödülü', upgNote: 'Bu tırmanış boyunca kalıcı bir güçlendirme seç.',
     again: 'Tekrar', share: 'Paylaş', saveImg: 'Resmi kaydet', ovSave: 'Kaydet', copied: 'Kopyalandı', back: 'Geri',
     noRec: 'Henüz kayıt yok', today: 'Bugün',
-    sound: 'Ses', volume: 'Ses düzeyi', vibration: 'Titreşim', sensitivity: 'Hassasiyet', language: 'Dil',
+    sound: 'Ses', volume: 'Efekt sesi', musicVol: 'Müzik', vibration: 'Titreşim', sensitivity: 'Hassasiyet', language: 'Dil',
     bigUi: 'Büyük arayüz', reduced: 'Az hareket', skin: 'Görünüm',
     on: 'Açık', off: 'Kapalı', resetRec: 'Rekorları sil', deleted: 'Silindi',
     record: 'Rekor {v}', noRecord: 'Rekor —', hudScore: 'Skor', hudBest: 'Rekor',
@@ -1046,7 +1049,7 @@ const TX = {
     upgTitle: '{m} m reward', upgNote: 'Pick a permanent boost for this climb.',
     again: 'Again', share: 'Share', saveImg: 'Save image', ovSave: 'Save', copied: 'Copied', back: 'Back',
     noRec: 'No records yet', today: 'Today',
-    sound: 'Sound', volume: 'Volume', vibration: 'Vibration', sensitivity: 'Sensitivity', language: 'Language',
+    sound: 'Sound', volume: 'Effects', musicVol: 'Music', vibration: 'Vibration', sensitivity: 'Sensitivity', language: 'Language',
     bigUi: 'Large UI', reduced: 'Reduced motion', skin: 'Look',
     on: 'On', off: 'Off', resetRec: 'Delete records', deleted: 'Deleted',
     record: 'Best {v}', noRecord: 'Best —', hudScore: 'Score', hudBest: 'Best',
@@ -1144,12 +1147,13 @@ GOAL_ART.src = 'art/goal.jpg';
 /* =====================================================================
    5. SES — yordamsal. Varsayılan kapalı.
    ===================================================================== */
-let ac = null, master = null, wind = null;
+let ac = null, master = null, musBus = null, wind = null;   // master: efektler (S.vol), musBus: müzik (S.mvol)
 function audio() {
   if (!S.sound) return null;
   try {
-    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination); sampLoad(); }
-    master.gain.value = S.vol;
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination);
+      musBus = ac.createGain(); musBus.connect(ac.destination); sampLoad(); }
+    master.gain.value = S.vol; musBus.gain.value = S.mvol;
     if (ac.state !== 'running') ac.resume().catch(() => {});   // iOS: 'interrupted' de olabilir
     return ac;
   } catch { return null; }
@@ -1188,16 +1192,19 @@ const jit = (d = 0.04) => 1 + (Math.random() * 2 - 1) * d;      // aynı ses art
 const MUS = { el: {}, cur: null, want: null, alt: 0, V: 0.5 };
 function musEl(k) {
   let e = MUS.el[k]; if (e) return e;
-  e = new Audio('music/' + k + '.mp3'); e.preload = 'auto'; e.loop = k === 'menu' || k === 'sehir';
-  try { const g = ac.createGain(); g.gain.value = 0; ac.createMediaElementSource(e).connect(g).connect(master); e._g = g; } catch { e._g = null; }
-  if (!e.loop) e.onended = () => {
+  e = new Audio('music/' + k + '.mp3'); e.preload = 'auto';
+  const rep = k === 'menu' || k === 'sehir';   // döngü elle: iOS WebKit, Web Audio'ya bağlı <audio>'da loop'u yok sayıp bitirebiliyor
+  e.loop = rep;
+  try { const g = ac.createGain(); g.gain.value = 0; ac.createMediaElementSource(e).connect(g).connect(musBus); e._g = g; } catch { e._g = null; }
+  e.onended = () => {
     e.currentTime = 0;
     if (MUS.cur !== e) return;
+    if (rep) { e.play().catch(() => {}); return; }
     MUS.alt ^= 1; musicSet(MUS.want);
   };
   MUS.el[k] = e; return e;
 }
-function musGain(e, v, tc) { if (e._g) e._g.gain.setTargetAtTime(v, ac.currentTime, tc); else e.volume = v * S.vol; }
+function musGain(e, v, tc) { if (e._g) e._g.gain.setTargetAtTime(v, ac.currentTime, tc); else e.volume = v * S.mvol; }
 function musicSet(k) {
   MUS.want = k;
   if (!S.sound) {                         // ses kapalı: audio() null döner; çalanı da hemen sustur (Codex P2)
@@ -1212,11 +1219,11 @@ function musicSet(k) {
   if (e) { musGain(e, MUS.V, 0.45); const p = e.play(); if (p) p.catch(() => {}); }
 }
 // İlk dokunuştan önce tarayıcı/WebView çalmaya izin vermeyebilir: her dokunuşta beklenen parça duruyorsa yeniden dene.
-addEventListener('pointerdown', () => { if (MUS.cur && MUS.cur.paused && !document.hidden && audio()) MUS.cur.play().catch(() => {}); }, true);
+addEventListener('pointerdown', () => { if (MUS.cur && MUS.cur.paused && !document.hidden && !appBg && audio()) MUS.cur.play().catch(() => {}); }, true);
 const musicOn = on => musicSet(on ? (WORLD.id === 'sehir' ? 'sehir' : 'world') : state === 'menu' ? 'menu' : null);
 // rüzgâr: süzgeçten geçen gürültü, yükseldikçe artar
-function windOn(on) {
-  musicOn(on);
+function windOn(on, keepMus) {
+  if (!keepMus) musicOn(on);   // keepMus: dükkân/yükseltme ekranında müzik sürer (8 Ara, istek)
   const a = on ? audio() : ac;
   if (!a) return;
   if (!wind && on) {
@@ -4556,7 +4563,7 @@ function togglePause() {
 }
 
 /* ---- dükkân ---- */
-function openShop() { state = 'shop'; renderShop(); $('shopNote').innerHTML = ''; show('shop'); buzz(20); windOn(false); }
+function openShop() { state = 'shop'; renderShop(); $('shopNote').innerHTML = ''; show('shop'); buzz(20); windOn(false, true); }
 const GOODS = Object.keys(POW).map(id => ({ id, price: POW[id].price }));
 const goodName = id => t('pw_' + id);
 const goodDesc = id => t('pw_' + id + '_d');
@@ -4950,7 +4957,7 @@ function syncSettings() {
   $('tLang').textContent = S.lang === 'tr' ? 'Türkçe' : 'English';
   $('nick').value = S.nick;
   $('tSkin').textContent = t('skin_' + S.skin);
-  $('sens').value = S.sens; $('vol').value = S.vol;
+  $('sens').value = S.sens; $('vol').value = S.vol; $('mvol').value = S.mvol;
 }
 
 /* ---- düğmeler ---- */
@@ -5354,9 +5361,20 @@ $('tLang').onclick = () => { S.lang = S.lang === 'tr' ? 'en' : 'tr'; save(); app
 $('tSkin').onclick = () => { const i = S.skins.indexOf(S.skin); S.skin = S.skins[(i + 1) % S.skins.length]; save(); syncSettings(); };
 $('sens').oninput = e => { S.sens = +e.target.value; save(); };
 $('vol').oninput = e => { S.vol = +e.target.value; save(); if (master) master.gain.value = S.vol; };
+$('mvol').oninput = e => { S.mvol = +e.target.value; save(); if (musBus) musBus.gain.value = S.mvol; };
 $('vol').onchange = () => SFX.coin();
-document.addEventListener('visibilitychange', () => { if (ac) { try { document.hidden ? ac.suspend() : S.sound && ac.resume().catch(() => {}); } catch {} }
-  if (MUS.cur) { if (document.hidden) MUS.cur.pause(); else if (S.sound) MUS.cur.play().catch(() => {}); } if (!document.hidden) return; if (state === 'play' || state === 'count') togglePause(); flushTime(); });
+// Arka plan/ön plan. Uygulamada Flutter yaşam döngüsü __appBg(true/false) çağırır: WebView'in document.hidden'ı
+// her zaman güncellenmiyor, müzik arka planda çalıp iOS uygulamayı askıya alırken sorun çıkarabiliyordu (8 Ara).
+let appBg = false;
+function bgSet(hid) {
+  if (hid === appBg) return; appBg = hid;
+  if (ac) { try { hid ? ac.suspend() : S.sound && ac.resume().catch(() => {}); } catch {} }
+  if (MUS.cur) { if (hid) MUS.cur.pause(); else if (S.sound) MUS.cur.play().catch(() => {}); }
+  if (!hid) return;
+  if (state === 'play' || state === 'count') togglePause(); flushTime();
+}
+window.__appBg = hid => bgSet(!!hid);
+document.addEventListener('visibilitychange', () => bgSet(document.hidden));
 addEventListener('pagehide', flushTime);
 
 /* =====================================================================
