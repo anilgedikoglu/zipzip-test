@@ -985,7 +985,7 @@ const TX = {
     nick: 'Takma ad', duelVs: 'Yarış', duelWait: 'Bekleniyor…', duelAsk: '{n} seni yarışa çağırıyor!', duelAskSub: '3 oyun · 1000 m\'ye ilk çıkan oyunu alır',
     duelYes: 'Kabul et', duelNo: 'Hayır', duelDeclined: '{n} şimdi oynamak istemiyor', duelBusy: '{n} şu an meşgul', duelUnreach: 'Rakibe ulaşılamadı',
     duelVsT: '{n} ile yarış', duelStarting: 'Hazırlan!', duelRound: '{n}. oyun', duelYouWon: 'Sen kazandın!', duelWonBy: '{n} kazandı!', duelDraw: 'Berabere',
-    duelNext: 'Sonraki oyun {s} sn içinde', duelOppPlaying: '{n} hâlâ oynuyor · {m} m', duelChamp: 'Yarış bitti', duelLost: 'Bağlantı koptu', duelLeft: '{n} yarıştan çıktı',
+    duelNext: 'Sonraki oyun {s} sn içinde', duelOppPlaying: '{n} hâlâ oynuyor · {m} m', duelChamp: 'Yarış bitti', duelLost: 'Bağlantı koptu', duelLock: '{n} kilidini açmadığın bir dünya seçti', duelLeft: '{n} yarıştan çıktı',
     rematch: 'Rövanş', you: 'Sen',
     ghost: 'hayalet', newPlat: 'Yeni: {s}', w_sehir: 'Şehir', w_orman: 'Orman', w_col: 'Çöl', w_deniz: 'Deniz', newSkin: 'Yeni görünüm: {s}', newTitle: 'Unvan: {s}',
     st_time: 'Oyun süresi', gTitle: 'Diğer Oyunlarımız', statsShare: 'Hoptop istatistiklerim: {t} oyun, {m} m tırmanış!',
@@ -1061,7 +1061,7 @@ const TX = {
     nick: 'Nickname', duelVs: 'Race', duelWait: 'Waiting…', duelAsk: '{n} wants to race you!', duelAskSub: 'Best of 3 · first to 1000 m takes the game',
     duelYes: 'Accept', duelNo: 'No', duelDeclined: '{n} doesn\'t want to play now', duelBusy: '{n} is busy right now', duelUnreach: 'Couldn\'t reach the other player',
     duelVsT: 'Race with {n}', duelStarting: 'Get ready!', duelRound: 'Game {n}', duelYouWon: 'You won!', duelWonBy: '{n} won!', duelDraw: 'Draw',
-    duelNext: 'Next game in {s} s', duelOppPlaying: '{n} is still playing · {m} m', duelChamp: 'Race over', duelLost: 'Connection lost', duelLeft: '{n} left the race',
+    duelNext: 'Next game in {s} s', duelOppPlaying: '{n} is still playing · {m} m', duelChamp: 'Race over', duelLost: 'Connection lost', duelLock: '{n} picked a world you have not unlocked', duelLeft: '{n} left the race',
     rematch: 'Rematch', you: 'You',
     ghost: 'ghost', newPlat: 'New: {s}', w_sehir: 'City', w_orman: 'Forest', w_col: 'Desert', w_deniz: 'Sea', newSkin: 'New look: {s}', newTitle: 'Title: {s}',
     st_time: 'Play time', gTitle: 'Our Other Games', statsShare: 'My Hoptop stats: {t} played, {m} m climbed!',
@@ -1200,6 +1200,10 @@ function musEl(k) {
 function musGain(e, v, tc) { if (e._g) e._g.gain.setTargetAtTime(v, ac.currentTime, tc); else e.volume = v * S.vol; }
 function musicSet(k) {
   MUS.want = k;
+  if (!S.sound) {                         // ses kapalı: audio() null döner; çalanı da hemen sustur (Codex P2)
+    for (const e of Object.values(MUS.el)) { e.pause(); if (e._g && ac) e._g.gain.value = 0; }
+    MUS.cur = null; return;
+  }
   const a = k ? audio() : ac; if (!a) return;
   const e = k ? musEl(k === 'world' ? (MUS.alt ? 'dunya2' : 'dunya1') : k) : null;
   const o = MUS.cur;
@@ -1569,7 +1573,8 @@ void main() {
 function openGames(from) {
   gamesFrom = from;
   const ap = '<svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.5 1.3-2.6 0 0-2.5-1-2.5-3.7zM14.2 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>', pl = '<svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M4.5 2.8c-.3.3-.5.8-.5 1.4v15.6c0 .6.2 1.1.5 1.4l8.9-9.2-8.9-9.2zM14.6 13.2l2.9 3-11 6.3c-.5.3-1 .3-1.4.1l9.5-9.4zM14.6 10.8L5.1 1.4c.4-.2.9-.2 1.4.1l11 6.3-2.9 3zM18.9 8.6l3 1.7c.9.5.9 1.8 0 2.3l-3 1.7-3.2-2.9 3.2-2.8z"/></svg>';
-  $('gsGrid').innerHTML = OTHER_APPS.map((a, i) => `<button class="gsCard" data-app="${i}"><img src="games/${a[0]}.jpg" alt="" loading="lazy"><b>${a[1]}</b><small>${S.lang === 'tr' ? a[2] : a[3]}</small><i>${a[4] ? ap : ''}${a[5] ? pl : ''}</i></button>`).join('');
+  // 8 Ara (Codex P3): iPhone'da yalnız App Store'da olanlar (Play sayfası iPhone'a kurulamaz)
+  $('gsGrid').innerHTML = OTHER_APPS.map((a, i) => IS_IOS && !a[4] ? '' : `<button class="gsCard" data-app="${i}"><img src="games/${a[0]}.jpg" alt="" loading="lazy"><b>${a[1]}</b><small>${S.lang === 'tr' ? a[2] : a[3]}</small><i>${a[4] ? ap : ''}${a[5] ? pl : ''}</i></button>`).join('');
   show('gamesScr'); $('gamesScr').scrollTop = 0;
 }
 function openUrl(u) {
@@ -4985,7 +4990,7 @@ function netSync() {
 }
 function duelSend(m, to) {
   const id = to || (duel.opp && duel.opp.id); if (!id) return;
-  m.from = S.nid; m.nick = S.nick; m.ch = S.char; duel.sentT = performance.now();
+  m.from = S.nid; m.nick = S.nick; m.ch = S.char; m.wun = S.wun; duel.sentT = performance.now();   // wun: açık dünyalar (8 Ara, Codex P1)
   if (BOTS.has(id)) return botRecv(id, m);
   if (NATIVE) { try { window.HoptopApp.postMessage(JSON.stringify({ net: 'send', to: id, m })); } catch (_) {} }
   else if (NET.bc) NET.bc.postMessage({ t: 'msg', to: id, m });
@@ -5132,16 +5137,18 @@ function botRound(id, b, n) {
 }
 function duelMsg(m) {
   const from = String(m.from), nick = cleanNick(m.nick) || '?', ch = String(m.ch || 'top');
-  if (duel.on && duel.opp && from === duel.opp.id) { duel.lastRx = performance.now(); duel.opp.nick = nick; duel.opp.ch = ch; }
+  // Rakibin açık dünyaları; alan yoksa (kilitsiz eski sürüm ya da yerel rakip) hepsi açık sayılır
+  const wun = Array.isArray(m.wun) ? m.wun.filter(x => typeof x === 'string').slice(0, 8) : null;
+  if (duel.on && duel.opp && from === duel.opp.id) { duel.lastRx = performance.now(); duel.opp.nick = nick; duel.opp.ch = ch; duel.opp.wun = wun; }
   switch (m.t) {
     case 'inv':
       if (duel.on || !advertise() || duel.ask) return duelSend({ t: 'busy' }, from);
       if (duel.inv && duel.inv.id === from) {                    // ikisi aynı anda davet etti: küçük kimlik ev sahibi
-        duel.inv = null; duelBegin({ id: from, nick, ch }, S.nid < from); return; }
-      duel.ask = { id: from, nick, ch, t: performance.now() }; $('dAskT').textContent = t('duelAsk', { n: nick }); show('duelAsk'); SFX.combo(); haptic('medium');
+        duel.inv = null; duelBegin({ id: from, nick, ch, wun }, S.nid < from); return; }
+      duel.ask = { id: from, nick, ch, wun, t: performance.now() }; $('dAskT').textContent = t('duelAsk', { n: nick }); show('duelAsk'); SFX.combo(); haptic('medium');
       return;
     case 'acc':
-      if (duel.inv && duel.inv.id === from && !duel.on && advertise()) { duel.inv = null; duelBegin({ id: from, nick, ch }, true); }
+      if (duel.inv && duel.inv.id === from && !duel.on && advertise()) { duel.inv = null; duelBegin({ id: from, nick, ch, wun }, true); }
       else duelSend({ t: 'bye' }, from);                           // süresi dolmuş/oyundayken gelen kabul: karşı taraf beklemesin (Codex)
       return;
     case 'no': case 'busy':
@@ -5152,6 +5159,9 @@ function duelMsg(m) {
     case 'round':
       if (!duel.host && +m.n === duel.round + 1) {
         const r = { n: +m.n, seed: m.seed >>> 0, world: Math.abs(m.world | 0) % WORLDS.length };
+        // Yeni ev sahibi ortak açık dünyayı seçer. Seçilen dünya yine de bende kilitliyse (wun göndermeyen eski sürüm
+        // ev sahibi): tek başıma şehre geçersem parkurlar ayrışır; düelloyu kibarca bitir (Codex P1, 2. tur).
+        if (wLocked(WORLDS[r.world])) { duelSend({ t: 'bye' }); duelBroken('duelLock'); break; }
         if (duel.round && duel.res.length < duel.round) duel.pending = r;   // önceki oyunun sonucu henüz işlenmedi (Codex)
         else { duelSend({ t: 'go', n: r.n }); duelRound(r); }
       } break;
@@ -5174,7 +5184,9 @@ function duelBegin(opp, host) {
 }
 function duelHostNext() {
   if (!duel.on || !duel.host) return;
-  const r = { n: duel.round + 1, seed: (Math.random() * 4294967295) >>> 0, world: wLocked(WORLDS[S.wn]) ? 0 : S.wn };
+  // 8 Ara (Codex P1): yalnız İKİ oyuncunun da açtığı dünya; değilse şehir. Misafir kilitli dünyaya giremez.
+  const ow = duel.opp && duel.opp.wun, wid = WORLDS[S.wn].id;
+  const r = { n: duel.round + 1, seed: (Math.random() * 4294967295) >>> 0, world: wLocked(WORLDS[S.wn]) || (ow && (WPRICE[wid] || 0) > 0 && !ow.includes(wid)) ? 0 : S.wn };
   duel.waitGo = r; duelSend({ t: 'round', ...r });                // misafir başlayınca 'go' döner: iki sayaç aynı anda (Codex)
   clearTimeout(duel.nextTO); duel.nextTO = setTimeout(() => { if (duel.on && duel.waitGo === r) duelBroken('duelLost'); }, 6000);
 }
