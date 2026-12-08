@@ -170,10 +170,8 @@
   #over { background: radial-gradient(120% 55% at 50% 16%, rgba(98,58,190,.78), rgba(14,9,36,.93) 62%, rgba(7,5,20,.97));
     -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
   #over.dead { background: radial-gradient(120% 55% at 50% 16%, rgba(140,48,112,.72), rgba(20,8,32,.93) 62%, rgba(9,5,20,.97)); }
-  /* 6 Ara (istek): ölünce yüz + başlık üstteki boş alanın dikey ortasında; skor ve düğmeler altta */
-  #over.dead .ov { align-self: stretch; min-height: 100%; margin: 0 auto; }
-  #over.dead #ovFace { margin-top: auto; }
-  #over.dead #overTitle { margin-bottom: auto; padding-bottom: 8px; }
+  /* 8 Ara (istek): yüz + "Düştün!" ile metre, göstergeler ve düğmeler tek blok; blok ekranın dikey ortasında */
+  #over.dead #overTitle { margin-bottom: 10px; }
   .ov { width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; margin: auto 0; }
   .screen.on .ov > * { animation: rise .42s cubic-bezier(.2,.8,.2,1) both; }
   .screen.on .ov > :nth-child(2) { animation-delay: .05s; } .screen.on .ov > :nth-child(3) { animation-delay: .1s; }
@@ -420,6 +418,12 @@
   .stChart h3 { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; opacity: .7; text-align: left; }
   .stChart svg { display: block; width: 100%; height: auto; overflow: visible; }
   .stChart .ce { font-size: 13px; opacity: .65; padding: 18px 4px; }
+  .chSl { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+  .chSl::-webkit-scrollbar { display: none; }
+  .chSl > section { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .chDots { display: flex; justify-content: center; gap: 7px; margin-top: 6px; }
+  .chDots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .2s, transform .2s; cursor: pointer; }
+  .chDots i.on { background: var(--gold); transform: scale(1.25); }
   /* düello ekranı */
   .dSub { margin-top: 6px; opacity: .75; font-size: 13px; text-align: center; }
   .dFind { width: 100%; display: flex; gap: 8px; margin-top: 14px; }
@@ -570,6 +574,7 @@
   .dRes .dBig { margin: 6px 0 16px; font-size: 34px; font-weight: 900; line-height: 1.1; text-align: center; color: #fff; overflow-wrap: anywhere; text-shadow: 0 3px 10px rgba(0,0,0,.5); }
   #duelRes.won .dBig { color: var(--gold); }
   #duelRes.final .dBig { font-size: 40px; animation: peerIn .5s cubic-bezier(.3,1.6,.5,1) both; }
+  .dRes .dBig:empty { margin: 0 0 8px; }
   .dBoard { width: 100%; display: flex; flex-direction: column; gap: 10px; }
   .dRow { display: grid; grid-template-columns: 52px minmax(0, 1fr) 34px; grid-template-areas: "f n s" "f d s"; align-items: center; column-gap: 10px; row-gap: 5px;
     padding: 9px 14px 9px 8px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
@@ -584,7 +589,46 @@
     background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14); color: rgba(255,255,255,.75); }
   .dDots i.w { background: linear-gradient(180deg,#ffe27a,#ffc23d); color: #3a2600; box-shadow: none; }
   .dDots i.d { background: rgba(127,208,255,.25); }
-  #dResAct.one { grid-template-columns: 1fr; max-width: 200px; }
+  /* 8 Ara (istek): üstte metre · başlık · altın; altta geniş Ana menü, altında Rövanş | Devam et (100 altın) */
+  .dTop { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: -18px 0 4px; }
+  .dRes .dTop .dT { font-size: 22px; letter-spacing: 1.2px; color: #e6dcff; text-align: center; }
+  .dTop span { font-size: 15px; font-weight: 900; white-space: nowrap; }
+  #dResM { text-align: left; color: #fff; } #dResC { text-align: right; color: var(--gold); }
+  #dResAct { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 14px; }
+  #dResAct[hidden] { display: none; }
+  #dResAct .dMenu { grid-column: 1 / -1; }
+  #dResAct .btn { min-width: 0; }
+  #dResAct .btn:disabled { opacity: .38; filter: grayscale(.7); pointer-events: none; }
+  #dResAct .dContB { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; gap: 2px; }
+  #dResAct .dContB small { font-size: 11px; font-weight: 800; opacity: .85; }
+  .dRowP.rej em { background: rgba(255,90,90,.22); color: #ffb3b3; box-shadow: none; }
+  .dRowP.rej.busy em { background: rgba(255,255,255,.12); color: #d8ccff; }
+  .gb { width: 26px; height: 26px; flex: none; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+  .dRow .dNick .gb { width: 20px; height: 20px; vertical-align: -4px; margin-right: 5px; }
+  /* Rütbe kartı (Rekorlar) ve rütbe kutlaması */
+  #records .stx { margin-top: 0; padding-top: 4px; }
+  .gCard { width: 100%; margin-top: 12px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 20px; text-align: left;
+    background: linear-gradient(135deg, rgba(255,211,77,.16), rgba(140,90,255,.14)); box-shadow: inset 0 0 0 1.5px rgba(255,211,77,.35); }
+  .gCard img { width: 76px; height: 76px; flex: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,.45)); }
+  .gCard div { flex: 1; min-width: 0; }
+  .gCard small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; opacity: .7; }
+  .gCard b { display: block; font-size: 24px; font-weight: 900; color: var(--gold); line-height: 1.15; }
+  .gCard .gBar { height: 7px; margin-top: 8px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .gCard .gBar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #7fd0ff, #ffd34d); }
+  .gCard em { display: block; margin-top: 5px; font-style: normal; font-size: 12px; font-weight: 700; opacity: .8; }
+  #gradePop { position: absolute; inset: 0; z-index: 80; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+    background: radial-gradient(90% 55% at 50% 42%, rgba(120,70,20,.55), rgba(20,10,48,.96) 62%, rgba(6,4,20,.98)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #gradePop.on { display: flex; }
+  #gradePop .gpRays { position: absolute; width: 520px; height: 520px; left: 50%; top: 42%; translate: -50% -50%; pointer-events: none; opacity: .55;
+    background: repeating-conic-gradient(from 0deg, rgba(255,226,122,.28) 0 9deg, transparent 9deg 24deg); border-radius: 50%;
+    mask: radial-gradient(circle, #000 18%, transparent 68%); -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); animation: gpSpin 14s linear infinite; }
+  #gradePop img { position: relative; width: 190px; height: 190px; filter: drop-shadow(0 10px 24px rgba(0,0,0,.5)); animation: gpIn .9s cubic-bezier(.25,1.6,.45,1) both; }
+  #gradePop small { position: relative; margin-top: 10px; font-size: 14px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #fff3c2; }
+  #gradePop h2 { position: relative; margin: 4px 0 20px; font-size: 40px; color: var(--gold); text-shadow: 0 4px 14px rgba(0,0,0,.5); animation: gpIn .7s .25s cubic-bezier(.25,1.6,.45,1) both; }
+  #gradePop .btn { position: relative; min-width: 180px; }
+  @keyframes gpIn { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
+  @keyframes gpSpin { to { rotate: 360deg; } }
+  body.reduced #gradePop img, body.reduced #gradePop h2, body.reduced #gradePop .gpRays { animation: none !important; }
   .dRow b { font-size: 26px; font-weight: 900; text-align: center; color: var(--gold); }
   body.reduced .peer, body.reduced .dRow.champ .dFace, body.reduced #duelRes.final .dBig, body.reduced .dAsk .dBolt, body.reduced .peer.wait small { animation: none !important; }
 
@@ -814,6 +858,7 @@
   <div class="screen" id="records">
     <div class="stx">
       <div class="stHead"><img src="icons/m_records.png" alt=""><h2 data-t="records"></h2></div>
+      <div class="gCard" id="gCard"></div>
       <div class="stHero"><img src="icons/m_peak.png" alt=""><div><small data-t="bestHeight"></small><b id="recBest"></b></div></div>
       <div class="stChart" id="recChart"></div>
       <div class="stGrid" id="recGrid"></div>
@@ -859,13 +904,15 @@
     </div>
   </div>
 
+  <div id="gradePop" role="dialog" aria-live="polite"><div class="gpRays"></div><img id="gpImg" alt=""><small data-t="gUp"></small><h2 id="gpName"></h2><button class="btn" data-go="gradeok" data-t="gOk"></button></div>
+
   <div class="screen" id="duelRes">
     <div class="ov dRes">
-      <div class="dT" id="dResT"></div>
+      <div class="dTop"><span id="dResM"></span><div class="dT" id="dResT"></div><span id="dResC"></span></div>
       <div class="dBig" id="dResBig"></div>
       <div class="dBoard" id="dBoard"></div>
       <div class="info" id="dResNote"></div>
-      <div class="prow" id="dResAct" hidden><button class="btn ghost" data-go="duelhome" data-t="toMenu"></button><button class="btn" data-go="rematch" data-t="rematch"></button></div>
+      <div id="dResAct" hidden><button class="btn ghost dMenu" data-go="duelhome" data-t="toMenu"></button><button class="btn ghost" data-go="rematch" data-t="rematch"></button><button class="btn dContB" data-go="duelcont"><span data-t="dCont"></span><small id="dContC"></small></button></div>
     </div>
   </div>
 
@@ -964,6 +1011,11 @@ const ADS = { ready: false, used: false, busy: false, reason: '', left: 0, raf: 
 S.pocket = []; S.pocketShield = false;   // 1.3.0: güçler sonraki tura taşınmaz
 S.bigui = false; S.reduced = false;      // 6 Ara (istek): "Az hareket" ve "Büyük arayüz" ayarları kaldırıldı
 if (!Array.isArray(S.hist)) S.hist = [];  // son 10 sonsuz tırmanış (rekor grafiği)
+// 8 Ara (istek): tüm zamanların en yüksek 10 tırmanışı (2. grafik); eski kayıtlardan son 10 + rekorla başlar
+if (!Array.isArray(S.top)) S.top = [...S.hist, (S.best || 0) > Math.max(0, ...S.hist) ? S.best : 0].filter(v => v > 0).sort((a, b) => b - a).slice(0, 10);
+// 3. grafik: "dünyanın zirvesi". İlk değer 25.000-30.000; her açılışta değişir, hiç düşmez, öncekinden en çok 5.000 fazla (istek)
+S.wTop = S.wTop >= 25000 ? S.wTop + 1 + Math.floor(Math.random() * 5000) : 25000 + Math.floor(Math.random() * 5001);
+try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {}
 const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
 
 /* =====================================================================
@@ -1131,6 +1183,20 @@ const TX = {
   fr: {"start":"JOUER","bestHeight":"Hauteur record","st_bestScore":"Meilleur score","race1000":"Course 1000 m","race2000":"2000 m","endless":"Ascension infinie","daily":"Défi du jour · {d}","records":"Records","stats":"Stats","settings":"Paramètres","testBuild":"","endlessShort":"Infini","dailyShort":"Défi du jour","otherGames":"Autres jeux","navGames":"Jeux","rateUs":"Note-nous","privacy":"Confidentialité","sureQ":"Tu es sûr ?","play":"Jouer","bestAt":"Record {v}","firstRun":"Ta première ascension","shopHint":"Touche pour acheter. Tu disposes de <b>3 emplacements</b> pour tes pouvoirs.","cantAfford":"Il manque {n} pièces","slotFull":"3 pouvoirs équipés","tagPassive":"PASSIF","tagItem":"OBJET","ss_dj":"+3 sauts en l'air","ss_shield":"4 s sans dégâts","ss_charge":"Maintiens, puis décolle","ss_dash":"Ruée latérale","ss_pound":"Écrase les pics","ss_flick":"Boost aérien","ss_cling":"Colle aux murs","ss_echo":"Onde de choc","ss_heal":"+300 HP","ss_pshield":"Pour la prochaine partie","store":"Boutique","ch_top":"Hoptop","ch_damla":"Goutti","ch_jole":"Gelée","ch_yildiz":"Étoiline","ch_bulut":"Nuagou","ch_cilek":"Fraisette","ch_ahtapot":"Octo","ch_buz":"Glaçon","ch_kaktus":"Cactou","choose":"Choisir","chosen":"Choisi","needCoins":"Manque {n}","tapStart":"Touche pour jouer","adPrivacy":"Confidentialité des pubs","wNeed":"Il manque {n} pièces","wOpen":"{w} débloqué !","rvTitle":"Encore une chance !","rvSub":"Regarde une courte pub et reprends à <b>{m} m</b>.","rvWatch":"Voir la pub et continuer","rvWatchS":"GRATUIT · UNE FOIS PAR PARTIE","rvNo":"Non merci","rvFail":"Aucune pub disponible pour le moment. Réessaie dans un instant.","rvBack":"C'est reparti !","tabPlay":"Jouer","navDuel":"Duel","dSend":"Inviter","dOnline":"En ligne (10 derniers)","dPh":"Entre un pseudo…","dIn":"en ligne","dRace":"Course","recent":"10 dernières ascensions","recentNone":"Ton graphique apparaîtra ici après quelques ascensions.","slingHint":"Tire, relâche et saute !","holdHint":"Maintiens, relâche et saute !","popped":"Paf !","u_magnet":"Grande portée","u_magnet_d":"Les pièces proches sont toujours attirées vers toi","u_cdr":"Pouvoirs durables","u_cdr_d":"Les pouvoirs durent 50% plus longtemps, même ceux déjà actifs","u_wide":"Appuis larges","u_wide_d":"Atterris plus facilement sur les bords des plateformes","saved":"Sauvé !","glued":"Collé !","mileCoin":"{m} m ! +{n} pièces","rocketReady":"{m} m ! Fusée prête","rocketGo":"Décollage !","paused":"En pause","resume":"Reprendre","restart":"Recommencer","retire":"Terminer","toMenu":"Menu principal","quitQ":"Quitter cette partie ?","quitNote":"Cette partie ne comptera pas comme record, mais tu gardes tes pièces.","no":"Annuler","yesQuit":"Quitter","shop":"Boutique","leaveShop":"Continuer","coins":"● {n} pièces","buy":"Acheter","owned":"Équipé","full":"Complet","bought":"Acheté","pocketQ":"Garder pour la prochaine partie ?","pocketNote2":"Emporte jusqu'à 3 pouvoirs de ton choix pour ta prochaine ascension.","retireOk":"Terminer et garder","never":"Annuler","upgTitle":"Récompense des {m} m","upgNote":"Choisis un bonus qui durera toute cette ascension.","again":"Rejouer","share":"Partager","saveImg":"Enregistrer l'image","ovSave":"Enregistrer","copied":"Copié","back":"Retour","noRec":"Pas encore de record","today":"Aujourd'hui","sound":"Son","volume":"Effets","musicVol":"Musique","vibration":"Vibrations","sensitivity":"Sensibilité","language":"Langue","bigUi":"Grande interface","reduced":"Animations réduites","skin":"Thème","on":"Oui","off":"Non","resetRec":"Effacer les records","deleted":"Effacé","record":"Record {v}","noRecord":"Record —","hudScore":"Score","hudBest":"Record","hint":"Glisse à gauche ou à droite · touche juste avant d'atterrir : rebond parfait · balaie vers le bas : plongeon","fell":"Tu es tombé !","dead":"Plus de HP !","summit":"Au sommet ! 🎉","retired":"Partie terminée","newRec":"Nouveau record !","rankN":"Tu es #{n}","left":"Encore {m} m","ovCombo":"Combo","ovPerfect":"Parfaits","ovRec":"Record {v}","ovGoal":"Objectif {m} m","stHeight":"Hauteur","stBest":"Record","stScore":"Score","stTime":"Temps","stCombo":"Meilleur combo","stPerfect":"Rebonds parfaits","combo":"Combo ×{n}","mult":" · score ×{m}","milestone":"{m} m !","comboMs":"Combo {n} !","hurt":"-{n}","perfect":"Parfait !","perfectN":"Parfait ×{n}","near":"De justesse ! +15","blocked":"Bloqué","aliens":"Zone extraterrestre ! Attention","zapped":"Électrocuté !","grabbed":"Attrapé ! Bouge de gauche à droite","freed":"Libéré !","pocketMenu":"Dans ta poche : {s}","pocketShieldMenu":"Tu commences avec un bouclier","shareText":"J'ai atteint {v} dans Hoptop ! À toi de jouer :","nick":"Pseudo","duelVs":"Course","duelWait":"En attente…","duelAsk":"{n} te défie à la course !","duelAskSub":"Au meilleur des 3 manches · le premier à 1000 m remporte la manche","duelYes":"Accepter","duelNo":"Refuser","duelDeclined":"{n} ne souhaite pas jouer pour le moment","duelBusy":"{n} est occupé pour le moment","duelUnreach":"Impossible de joindre l'autre joueur","duelVsT":"Course contre {n}","duelStarting":"Prépare-toi !","duelRound":"Manche {n}","duelYouWon":"Tu as gagné !","duelWonBy":"{n} a gagné !","duelDraw":"Égalité","duelNext":"Prochaine manche dans {s} s","duelOppPlaying":"{n} joue encore · {m} m","duelChamp":"Course terminée","duelLost":"Connexion perdue","duelLock":"{n} a choisi un monde que tu n'as pas encore débloqué","duelLeft":"{n} a quitté la course","rematch":"Revanche","you":"Toi","ghost":"fantôme","newPlat":"Nouveau : {s}","w_sehir":"Ville","w_orman":"Forêt","w_col":"Désert","w_deniz":"Mer","newSkin":"Nouveau thème : {s}","newTitle":"Titre : {s}","st_time":"Temps de jeu","gTitle":"Nos autres jeux","statsShare":"Mes stats Hoptop : {t} de jeu, {m} m gravis !","st_dist":"Ascension totale","st_bounces":"Total des rebonds","st_maxCombo":"Meilleur combo","st_runs":"Parties jouées","st_coins":"Pièces récoltées","st_pickups":"Objets ramassés","st_perfects":"Rebonds parfaits","st_fav":"Plateforme préférée","st_titles":"Titres","sk_dj":"Double saut","sk_dj_d":"Touche l'écran en plein vol pour sauter à nouveau (3 utilisations)","sk_shield":"Bouclier","sk_shield_d":"Aucun dégât pendant 4 s (recharge de 20 s)","sk_charge":"Saut chargé","sk_charge_d":"Maintiens pour charger, puis relâche pour un grand saut (12 s)","sk_dash":"Ruée","sk_dash_d":"Propulse-toi sur le côté dans la direction où tu regardes (4 s)","sk_pound":"Frappe au sol","sk_pound_d":"Fonce vers le sol, détruis les pics et rebondis très haut (10 s)","sk_flick":"Boost aérien","sk_flick_d":"Propulse-toi vers le haut en plein vol (8 s)","sk_cling":"Accroche murale","sk_cling_d":"Passif : colle brièvement aux murs, puis rebondis","sk_echo":"Rebond écho","sk_echo_d":"Passif : tous les 5 rebonds, une onde de choc détruit les pics et attire les pièces","pw_ring":"Bouée","pw_ring_s":"1 sauvetage","pw_ring_d":"Te propulse une fois vers le haut si tu tombes hors de l'écran.","pw_glue":"Colle","pw_glue_s":"5 rattrapages","pw_glue_d":"Si tu rates une plateforme de peu, tu restes collé à son bord.","pw_shield":"Bouclier","pw_shield_s":"2 impacts","pw_shield_d":"Absorbe deux impacts de pics, piqûres ou collisions avec des poissons.","pw_spring":"Super ressort","pw_spring_s":"8 sauts ×1.5","pw_spring_d":"Multiplie ta hauteur de saut par 1,5 pendant 8 sauts.","pw_magnet":"Aimant","pw_magnet_s":"250 m d'attraction","pw_magnet_d":"Les pièces éloignées volent vers toi sur une distance de 250 m.","pw_feather":"Plume","pw_feather_s":"8 s de plané","pw_feather_d":"Descends doucement. Ne se consomme que pendant les chutes.","pw_echo":"Écho","pw_echo_s":"6 ondes","pw_echo_d":"Tous les 3 atterrissages à une nouvelle hauteur, une onde de choc détruit les pics, récolte les pièces et amplifie le saut.","pw_frost":"Chrono givré","pw_frost_s":"10 s de ralenti","pw_frost_d":"Les plateformes mobiles et les poissons ralentissent pendant 10 s. Tu gardes toute ta vitesse.","pw_luck":"Centre chanceux","pw_luck_s":"5 coups parfaits","pw_luck_d":"Atterris pile au centre d'une plateforme à une nouvelle hauteur pour gagner +3 pièces.","pw_crys":"Cristal","pw_crys_s":"4 sauvetages","pw_crys_d":"Les planches fragiles, le verre et les bulles deviennent du cristal solide lorsque tu atterris.","bullseye":"Dans le mille ! +{n}","crysOn":"Cristal !","tele":"Téléportation !","whoosh":"Fwoosh !","pw_heal":"Potion de soin","pw_heal_s":"+300 HP","pw_heal_d":"+300 HP.","i_spring":"Super ressort !","i_ring":"Bouée !","i_glue":"Colle !","g_heal":"Potion de soin","g_heal_d":"+300 HP","g_pshield":"Bouclier de poche","g_pshield_d":"Commence ta prochaine ascension avec un bouclier","passive":"PASSIF","i_heart":"+{n} HP","i_shield":"Bouclier !","i_crystal":"+1 double saut","i_feather":"Chute ralentie !","i_magnet":"Aimant !","i_mult":"Score ×{n} !","i_freeze":"Temps figé !","i_extender":"Plateformes élargies !","i_lucky":"Pièce porte-bonheur !","u_bounce":"Ressorts puissants","u_bounce_d":"Tous les sauts sont 20% plus hauts","u_coin":"Pluie de pièces","u_coin_d":"Chaque pièce compte double","skin_classic":"Classique","skin_mint":"Menthe","skin_rose":"Rose","skin_nebula":"Nébuleuse","skin_gold":"Or","title1":"Explorateur des toits","title2":"Chasseur de nuages","title3":"Voyageur orbital","title4":"Poussière d'étoiles","title5":"Sauteur de planètes","pt_n":"Pierre","pt_b":"Propulseur","pt_c":"Fragile","pt_m":"Mobile","pt_p":"Ressort","pt_i":"Glace","pt_a":"Aimant","ptc_x":"Cactus","ptc_d":"Mirage","ptc_q":"Oasis","ptc_i":"Sel","ptc_j":"Sirop de dattes","ptc_u":"Nuage de sable","ptc_v":"Toboggan de sable","ptc_a":"Scarabée","ptc_b":"Tambour","ptc_m":"Tapis volant","ptd_x":"Oursin","ptd_j":"Méduse","ptd_i":"Mousse glissante","ptd_u":"Bulles","ptd_q":"Éponge","ptd_d":"Écume","ptd_v":"Courant","ptd_a":"Anémone","ptd_m":"Tortue marine","ptd_c":"Corail fragile","ptd_b":"Coquillage","ptd_p":"Poisson-globe","pt_x":"Pics","pt_d":"Éphémère","pt_v":"Tapis roulant","pt_s":"Boutique","pt_g":"Sol","pt_j":"Miel","pt_u":"Nuage","pt_q":"Flaque"},
   zh: {"start":"開始遊戲","bestHeight":"最高高度","st_bestScore":"最高分","race1000":"1000 m 競速","race2000":"2000 m","endless":"無盡跳躍","daily":"每日挑戰 · {d}","records":"紀錄","stats":"統計","settings":"設定","testBuild":"","endlessShort":"無盡","dailyShort":"每日挑戰","otherGames":"更多遊戲","navGames":"遊戲","rateUs":"給予評價","privacy":"隱私權","sureQ":"確定嗎？","play":"遊玩","bestAt":"最佳 {v}","firstRun":"你的首次挑戰","shopHint":"點擊購買，技能最多可裝備在<b>3個欄位</b>中。","cantAfford":"還差 {n} 枚金幣","slotFull":"3個技能欄已滿","tagPassive":"被動","tagItem":"道具","ss_dj":"+3 次空中跳躍","ss_shield":"4 s 無敵","ss_charge":"長按蓄力起跳","ss_dash":"側向衝刺","ss_pound":"粉碎尖刺","ss_flick":"空中加速","ss_cling":"吸附牆面","ss_echo":"衝擊波","ss_heal":"+300 HP","ss_pshield":"下局使用","store":"商店","ch_top":"Hoptop","ch_damla":"小水滴","ch_jole":"QQ果凍","ch_yildiz":"小星星","ch_bulut":"棉花雲","ch_cilek":"莓莓","ch_ahtapot":"章魚丸","ch_buz":"冰冰","ch_kaktus":"仙人球","choose":"選擇","chosen":"已選擇","needCoins":"還差 {n}","tapStart":"點擊開始","adPrivacy":"廣告隱私設定","wNeed":"還需要 {n} 枚金幣","wOpen":"{w} 已解鎖！","rvTitle":"再給你一次機會！","rvSub":"觀看一段短廣告，即可從 <b>{m} m</b> 繼續挑戰。","rvWatch":"看廣告繼續","rvWatchS":"免費 · 每局限一次","rvNo":"不用了","rvFail":"目前沒有可觀看的廣告，請稍後再試。","rvBack":"滿血歸來！","tabPlay":"遊玩","navDuel":"對決","dSend":"邀請","dOnline":"線上（最新10位）","dPh":"輸入暱稱…","dIn":"在線","dRace":"競速","recent":"最近10次挑戰","recentNone":"多玩幾局後，這裡就會顯示你的成績圖表。","slingHint":"向後拉，再放開就能跳躍！","holdHint":"長按再放開，就能跳躍！","popped":"爆掉啦！","u_magnet":"超廣吸力","u_magnet_d":"附近的金幣會自動飛向你","u_cdr":"持久強化","u_cdr_d":"強化道具的持續時間增加50%，包含目前生效的道具","u_wide":"穩穩落地","u_wide_d":"更容易落在平台邊緣","saved":"得救了！","glued":"黏住啦！","mileCoin":"{m} m！ +{n} 枚金幣","rocketReady":"{m} m！ 火箭就緒","rocketGo":"火箭發射！","paused":"暫停中","resume":"繼續","restart":"重新開始","retire":"結束挑戰","toMenu":"主選單","quitQ":"要結束這局嗎？","quitNote":"這局不會計入紀錄，但獲得的金幣會保留。","no":"取消","yesQuit":"離開","shop":"商店","leaveShop":"繼續前進","coins":"● {n} 金幣","buy":"購買","owned":"已裝備","full":"欄位已滿","bought":"已購買","pocketQ":"保留到下一局嗎？","pocketNote2":"最多可選擇3個技能，帶到下一次挑戰。","retireOk":"結束並保留","never":"取消","upgTitle":"{m} m 獎勵","upgNote":"選擇一項強化效果，持續到本局結束。","again":"再玩一次","share":"分享","saveImg":"儲存圖片","ovSave":"儲存","copied":"已複製","back":"返回","noRec":"尚無紀錄","today":"今天","sound":"聲音","volume":"音效","musicVol":"音樂","vibration":"震動","sensitivity":"靈敏度","language":"語言","bigUi":"放大介面","reduced":"減少動態效果","skin":"外觀","on":"開啟","off":"關閉","resetRec":"清除紀錄","deleted":"已刪除","record":"最佳 {v}","noRecord":"最佳 —","hudScore":"分數","hudBest":"最高分","hint":"左右滑動 · 落地前一刻點擊：完美彈跳 · 快速向下滑：俯衝","fell":"掉下去啦！","dead":"HP 耗盡！","summit":"登頂成功！ 🎉","retired":"挑戰結束","newRec":"新紀錄！","rankN":"你排名第 #{n} 名","left":"還差 {m} m","ovCombo":"連擊","ovPerfect":"完美彈跳","ovRec":"最佳 {v}","ovGoal":"目標 {m} m","stHeight":"高度","stBest":"最佳","stScore":"分數","stTime":"時間","stCombo":"最高連擊","stPerfect":"完美彈跳","combo":"連擊 ×{n}","mult":" · 分數 ×{m}","milestone":"{m} m！","comboMs":"{n} 連擊！","hurt":"-{n}","perfect":"完美！","perfectN":"完美 ×{n}","near":"好險！ +15","blocked":"成功抵擋","aliens":"外星人區域！小心","zapped":"被電到啦！","grabbed":"被抓住了！快左右滑動","freed":"成功脫困！","pocketMenu":"口袋道具：{s}","pocketShieldMenu":"開局自帶護盾","shareText":"我在 Hoptop 達成了 {v}！快來挑戰：","nick":"暱稱","duelVs":"競速","duelWait":"等待中…","duelAsk":"{n} 想和你比一場！","duelAskSub":"三戰兩勝 · 先到達 1000 m 的玩家贏得該回合","duelYes":"接受","duelNo":"拒絕","duelDeclined":"{n} 目前不想遊玩","duelBusy":"{n} 目前忙碌中","duelUnreach":"無法聯繫對方玩家","duelVsT":"與 {n} 競速","duelStarting":"準備好了嗎？","duelRound":"第 {n} 回合","duelYouWon":"你贏了！","duelWonBy":"{n} 獲勝！","duelDraw":"平手","duelNext":"{s} s 後開始下一回合","duelOppPlaying":"{n} 仍在挑戰中 · {m} m","duelChamp":"競速結束","duelLost":"連線中斷","duelLock":"{n} 選擇了你尚未解鎖的世界","duelLeft":"{n} 已離開競速","rematch":"再戰一場","you":"你","ghost":"幻影","newPlat":"新登場：{s}","w_sehir":"城市","w_orman":"森林","w_col":"沙漠","w_deniz":"海洋","newSkin":"新外觀：{s}","newTitle":"稱號：{s}","st_time":"遊玩時間","gTitle":"我們的其他遊戲","statsShare":"我的 Hoptop 成績：遊玩了 {t}，累計攀升 {m} m！","st_dist":"累計攀升高度","st_bounces":"總彈跳次數","st_maxCombo":"最高連擊","st_runs":"遊玩次數","st_coins":"累計獲得金幣","st_pickups":"累計獲得道具","st_perfects":"完美彈跳","st_fav":"最愛的平台","st_titles":"稱號","sk_dj":"二段跳","sk_dj_d":"在空中點擊即可再次跳躍（可使用3次）","sk_shield":"護盾","sk_shield_d":"4 s 內免疫傷害（冷卻時間 20 s）","sk_charge":"蓄力跳躍","sk_charge_d":"長按蓄力，放開即可大幅跳躍（12 s）","sk_dash":"衝刺","sk_dash_d":"朝面向的方向快速向側邊衝刺（4 s）","sk_pound":"重力猛擊","sk_pound_d":"向下猛擊，粉碎尖刺並高高彈起（10 s）","sk_flick":"空中推進","sk_flick_d":"在半空中再次向上加速（8 s）","sk_cling":"牆面吸附","sk_cling_d":"被動：短暫吸附在牆面上，接著彈跳出去","sk_echo":"迴聲彈跳","sk_echo_d":"被動：每5次彈跳釋放一道衝擊波，清除尖刺並吸引金幣","pw_ring":"救生圈","pw_ring_s":"1次救援","pw_ring_d":"掉出畫面時，能將你向上彈回一次。","pw_glue":"黏膠","pw_glue_s":"5次吸附","pw_glue_d":"差一點錯過平台時，會自動黏住平台邊緣。","pw_shield":"護盾","pw_shield_s":"抵擋2次","pw_shield_d":"抵擋兩次尖刺、螫傷或魚類撞擊。","pw_spring":"超級彈簧","pw_spring_s":"8次跳躍 ×1.5","pw_spring_d":"接下來8次跳躍的高度提升至平常的1.5倍。","pw_magnet":"磁鐵","pw_magnet_s":"250 m 吸引","pw_magnet_d":"在攀升250 m 的過程中，遠處的金幣也會自動飛向你。","pw_feather":"羽毛","pw_feather_s":"8 s 緩降","pw_feather_d":"讓你緩慢下降，只有在下落時才會消耗持續時間。","pw_echo":"迴聲","pw_echo_s":"6道衝擊波","pw_echo_d":"每3次在新高度落地，就會釋放一道衝擊波，清除尖刺、收集金幣並強化該次跳躍。","pw_frost":"冰霜時鐘","pw_frost_s":"10 s 緩速","pw_frost_d":"移動平台和魚類在 10 s 內變慢，而你的速度保持不變。","pw_luck":"幸運落點","pw_luck_s":"5次精準落地","pw_luck_d":"精準落在新高度的平台正中央，即可獲得 +3 枚金幣。","pw_crys":"水晶","pw_crys_s":"4次救援","pw_crys_d":"落地時，脆弱的木板、玻璃和泡泡會變成堅固的水晶。","bullseye":"正中紅心！ +{n}","crysOn":"水晶化！","tele":"瞬間傳送！","whoosh":"咻！","pw_heal":"生命藥水","pw_heal_s":"+300 HP","pw_heal_d":"+300 HP.","i_spring":"超級彈簧！","i_ring":"救生圈！","i_glue":"黏膠！","g_heal":"生命藥水","g_heal_d":"+300 HP","g_pshield":"口袋護盾","g_pshield_d":"下一次挑戰開始時自帶護盾","passive":"被動","i_heart":"+{n} HP","i_shield":"護盾！","i_crystal":"+1 次二段跳","i_feather":"緩慢下降！","i_magnet":"磁鐵！","i_mult":"分數 ×{n}！","i_freeze":"時間暫停！","i_extender":"平台加寬！","i_lucky":"幸運金幣！","u_bounce":"強力彈簧","u_bounce_d":"所有跳躍高度增加20%","u_coin":"金幣雨","u_coin_d":"每枚金幣都算雙倍","skin_classic":"經典","skin_mint":"薄荷綠","skin_rose":"玫瑰粉","skin_nebula":"星雲","skin_gold":"金色","title1":"屋頂探險家","title2":"追雲獵人","title3":"軌道漫遊者","title4":"星塵","title5":"星球跳躍者","pt_n":"石板","pt_b":"推進器","pt_c":"易碎平台","pt_m":"移動平台","pt_p":"彈簧","pt_i":"冰面","pt_a":"磁鐵","ptc_x":"仙人掌","ptc_d":"海市蜃樓","ptc_q":"綠洲","ptc_i":"鹽地","ptc_j":"椰棗糖漿","ptc_u":"沙雲","ptc_v":"滑沙道","ptc_a":"聖甲蟲","ptc_b":"鼓","ptc_m":"魔法飛毯","ptd_x":"海膽","ptd_j":"水母","ptd_i":"滑溜苔蘚","ptd_u":"泡泡","ptd_q":"海綿","ptd_d":"海浪泡沫","ptd_v":"洋流","ptd_a":"海葵","ptd_m":"海龜","ptd_c":"易碎珊瑚","ptd_b":"貝殼","ptd_p":"河豚","pt_x":"尖刺平台","pt_d":"消失平台","pt_v":"輸送帶","pt_s":"商店","pt_g":"地面","pt_j":"蜂蜜","pt_u":"雲朵","pt_q":"小水窪"}
 };
+// 8 Ara: düello devamı, davet cevabı, rütbeler, üç sekmeli grafik
+const TX_ADD = {
+  tr: {"dCont": "Devam et", "dContC": "{n} altın", "dBusyS": "Müsait değil", "dNoS": "Reddetti", "g1": "Yeni", "g2": "Amatör", "g3": "Çırak", "g4": "Kalfa", "g5": "Usta", "g6": "Büyükusta", "g7": "Ordinaryüs", "g8": "Efsane", "g9": "Ölümsüz", "gUp": "Yeni rütbe!", "gOk": "Harika!", "gRank": "Rütben", "gNext": "Sonraki: {g} · %{p}", "recTop": "En yüksek 10 tırmanışın", "recRank": "Sıralamadaki yerin", "rkYou": "Sen {v} · ilk %{p}", "rkTop": "Zirve {v}"},
+  en: {"dCont": "Continue", "dContC": "{n} coins", "dBusyS": "Not available", "dNoS": "Declined", "g1": "Rookie", "g2": "Amateur", "g3": "Apprentice", "g4": "Journeyman", "g5": "Master", "g6": "Grandmaster", "g7": "Virtuoso", "g8": "Legend", "g9": "Immortal", "gUp": "New rank!", "gOk": "Awesome!", "gRank": "Your rank", "gNext": "Next: {g} · {p}%", "recTop": "Your top 10 climbs", "recRank": "Your place in the rankings", "rkYou": "You {v} · top {p}%", "rkTop": "Peak {v}"},
+  pt: {"dCont": "Continuar", "dContC": "{n} moedas", "dBusyS": "Ocupado", "dNoS": "Recusado", "g1": "Novato", "g2": "Amador", "g3": "Aprendiz", "g4": "Veterano", "g5": "Mestre", "g6": "Grão-Mestre", "g7": "Virtuose", "g8": "Lenda", "g9": "Imortal", "gUp": "Novo título!", "gOk": "Demais!", "gRank": "Seu título", "gNext": "Próximo: {g} · {p}%", "recTop": "Suas 10 melhores subidas", "recRank": "Sua posição no ranking", "rkYou": "Você {v} · top {p}%", "rkTop": "Topo {v}"},
+  es: {"dCont": "Continuar", "dContC": "{n} monedas", "dBusyS": "Ocupado", "dNoS": "Rechazado", "g1": "Novato", "g2": "Aficionado", "g3": "Aprendiz", "g4": "Veterano", "g5": "Maestro", "g6": "Gran Maestro", "g7": "Virtuoso", "g8": "Leyenda", "g9": "Inmortal", "gUp": "¡Nuevo rango!", "gOk": "¡Genial!", "gRank": "Tu rango", "gNext": "Siguiente: {g} · {p}%", "recTop": "Tus 10 mejores ascensos", "recRank": "Tu posición en el ranking", "rkYou": "Tú {v} · top {p}%", "rkTop": "Cima {v}"},
+  ja: {"dCont": "続ける", "dContC": "{n}コイン", "dBusyS": "取込中", "dNoS": "辞退", "g1": "初心者", "g2": "初級者", "g3": "見習い", "g4": "熟練者", "g5": "達人", "g6": "名人", "g7": "超人", "g8": "伝説", "g9": "不滅", "gUp": "ランクアップ！", "gOk": "やった！", "gRank": "現在のランク", "gNext": "次：{g} · {p}%", "recTop": "自己ベスト10", "recRank": "ランキングでの順位", "rkYou": "あなた {v} · 上位{p}%", "rkTop": "最高 {v}"},
+  id: {"dCont": "Lanjut", "dContC": "{n} koin", "dBusyS": "Sibuk", "dNoS": "Ditolak", "g1": "Pemula", "g2": "Amatir", "g3": "Murid", "g4": "Veteran", "g5": "Master", "g6": "Grandmaster", "g7": "Maestro", "g8": "Legenda", "g9": "Abadi", "gUp": "Rank baru!", "gOk": "Keren!", "gRank": "Rank kamu", "gNext": "Berikutnya: {g} · {p}%", "recTop": "10 pendakian terbaikmu", "recRank": "Posisimu di papan peringkat", "rkYou": "Kamu {v} · top {p}%", "rkTop": "Puncak {v}"},
+  de: {"dCont": "Weiter", "dContC": "{n} Münzen", "dBusyS": "Beschäftigt", "dNoS": "Abgelehnt", "g1": "Neuling", "g2": "Amateur", "g3": "Lehrling", "g4": "Geselle", "g5": "Meister", "g6": "Großmeister", "g7": "Virtuose", "g8": "Legende", "g9": "Unsterblich", "gUp": "Neuer Rang!", "gOk": "Klasse!", "gRank": "Dein Rang", "gNext": "Nächster: {g} · {p}%", "recTop": "Deine 10 besten Aufstiege", "recRank": "Dein Platz in der Rangliste", "rkYou": "Du {v} · Top {p}%", "rkTop": "Gipfel {v}"},
+  ko: {"dCont": "계속하기", "dContC": "코인 {n}개", "dBusyS": "참여 불가", "dNoS": "거절됨", "g1": "새내기", "g2": "아마추어", "g3": "수련생", "g4": "숙련자", "g5": "달인", "g6": "대가", "g7": "초월자", "g8": "전설", "g9": "불멸", "gUp": "등급 상승!", "gOk": "최고예요!", "gRank": "내 등급", "gNext": "다음: {g} · {p}%", "recTop": "나의 최고 기록 10개", "recRank": "랭킹 내 순위", "rkYou": "나 {v} · 상위 {p}%", "rkTop": "최고 {v}"},
+  fr: {"dCont": "Continuer", "dContC": "{n} pièces", "dBusyS": "Occupé", "dNoS": "Refusé", "g1": "Novice", "g2": "Amateur", "g3": "Apprenti", "g4": "Confirmé", "g5": "Maître", "g6": "Grand maître", "g7": "Virtuose", "g8": "Légende", "g9": "Immortel", "gUp": "Nouveau rang !", "gOk": "Génial !", "gRank": "Ton rang", "gNext": "Suivant : {g} · {p} %", "recTop": "Tes 10 meilleures ascensions", "recRank": "Ta place au classement", "rkYou": "Toi {v} · top {p} %", "rkTop": "Sommet {v}"},
+  zh: {"dCont": "繼續", "dContC": "{n} 枚金幣", "dBusyS": "忙碌中", "dNoS": "已拒絕", "g1": "新手", "g2": "業餘", "g3": "學徒", "g4": "熟手", "g5": "大師", "g6": "宗師", "g7": "超凡", "g8": "傳奇", "g9": "不朽", "gUp": "段位提升！", "gOk": "太棒了！", "gRank": "你的段位", "gNext": "下一階：{g} · {p}%", "recTop": "你的前10名紀錄", "recRank": "你的排行榜名次", "rkYou": "你 {v} · 前 {p}%", "rkTop": "最高 {v}"}
+};
+for (const k in TX_ADD) Object.assign(TX[k], TX_ADD[k]);
 const t = (k, v = {}) => ((TX[S.lang] || TX.en)[k] ?? (S.lang === 'tr' ? TX.tr[k] : TX.en[k]) ?? TX.tr[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
 function applyLang() {
   document.documentElement.lang = S.lang;
@@ -1729,9 +1795,9 @@ function diffAt(h) {
 let mode = 'endless', GOALM = 1000, state = 'menu';
 let P, plats, items, parts, popups, waves, trail, camY, maxY, topGen, elapsed, gt, countT, playT = 0;
 function flushTime() { if (playT > 0) { S.st.time = (S.st.time || 0) + playT; playT = 0; save(); } }   // toplam oyun süresi (sn)
-let popT = 0, camIntro = 0, combo, comboT, bestCombo, score, coins, pows, iframes, hurtT, lastLandY, coinsBanked = true;
+let coinBase = 0, popT = 0, camIntro = 0, combo, comboT, bestCombo, score, coins, pows, iframes, hurtT, lastLandY, coinsBanked = true;
 // Turdaki altın kasaya TEK SEFER geçer: bitiş, düello sonu, bağlantı kopması, menüye çıkış ya da yeni tur (reset) — hangisi önce gelirse (Codex)
-function bankRun() { if (!coinsBanked && coins > 0) { S.bank = (S.bank || 0) + coins; save(); } coinsBanked = true; }
+function bankRun() { const d = coins - coinBase; if (!coinsBanked && d > 0) { S.bank = (S.bank || 0) + d; save(); } coinsBanked = true; coinBase = coins; }   // coinBase: düelloda 'Devam et' sonrası önceki altın ikinci kez yatmasın
 let nextMilestone, nextShopM, nextUpgM, nextCosM, chain, perfects, bounces, tapBuf, lastLandT, lastLandV, landedPerfect;
 let echoNext = false, rocketQ = 0, echoTop = 0, luckTop = 0, pgt = 0;   // pgt: hareketli platform saati (Buz saati yavaşlatır)   // 7 Ara: bekleyen yankı/roket kalkışı; echoTop: yankının saydığı en yüksek iniş
 let upg, shakeA, freezeT, ghostRec, ghostPlay, runTypes, scoreF = 0, perfTop = 0, landPY = 0, edgeTop = 0;
@@ -1750,7 +1816,7 @@ function reset() {
   camY = -H * 0.7; maxY = 0; topGen = -40; elapsed = 0; gt = 0;
   upg = { h: 1, coin: 1, reach: 0, pow: 1, pull: 0, wide: 0, got: {} };   // h: zıplama yüksekliği çarpanı
   echoNext = false; rocketQ = 0; echoTop = 0; luckTop = 0; pgt = 0; P.boostT = 0; P.ringT = 0;
-  bankRun(); combo = 0; comboT = 0; bestCombo = 0; score = 0; coins = 0; coinsBanked = false; ADS.used = false;
+  bankRun(); combo = 0; comboT = 0; bestCombo = 0; score = 0; coins = 0; coinBase = 0; coinsBanked = false; ADS.used = false;
   pows = []; iframes = 0; hurtT = 0; lastLandY = 0; chain = 0; perfects = 0; bounces = 0;
   tapBuf = -9; lastLandT = -9; lastLandV = JUMP; landedPerfect = true; scoreF = 0; perfTop = 0; landPY = 0; edgeTop = 0;
   nextMilestone = 100; nextShopM = SHOP_FIRST; nextUpgM = UPG_EVERY; nextCosM = 1000;
@@ -2527,7 +2593,7 @@ game.addEventListener('pointerup', e => {
 });
 // Menü ekranlarında yatay kaydırma: Oyna / Mağaza / Rekorlar / Düello / Ayarlar arası (düğmenin üstünden başlasa da)
 let swipe = null;
-game.addEventListener('pointerdown', e => { swipe = state === 'menu' && !e.target.closest('input,#tabbar,.dFind') ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+game.addEventListener('pointerdown', e => { swipe = state === 'menu' && !e.target.closest('input,#tabbar,.dFind,.chSl') ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
 game.addEventListener('pointerup', e => {
   const s = swipe; swipe = null; if (!s || s.id !== e.pointerId || state !== 'menu') return;
   const dx = e.clientX - s.x, dy = e.clientY - s.y;
@@ -4771,10 +4837,10 @@ function endRun(reason, noOffer) {
     if (sub) SFX.record(); else if (reason !== 'retire') setTimeout(() => { if (state === 'over') SFX.over(); }, 350);
   }
   if (mode === 'endless' && score > S.bestScore) S.bestScore = score;
-  if (mode === 'endless') { S.hist.push(m); if (S.hist.length > 10) S.hist.splice(0, S.hist.length - 10); }
+  if (mode === 'endless') { S.hist.push(m); if (S.hist.length > 10) S.hist.splice(0, S.hist.length - 10); if (m > 0) { S.top.push(m); S.top.sort((a, b) => b - a); S.top.splice(10); } }
   flushTime(); S.st.bounces += bounces; S.st.perfects += perfects; S.st.maxCombo = Math.max(S.st.maxCombo, bestCombo);
   for (const k in runTypes) S.st.types[k] = (S.st.types[k] || 0) + runTypes[k];
-  save();
+  save(); gradeCheck(1400);
   lastResult = { mode, m, time: elapsed, score, big, win: reason === 'goal' };
   const win = reason === 'goal';
   $('over').classList.toggle('win', win); const dead = reason !== 'goal' && reason !== 'retire';
@@ -4875,15 +4941,15 @@ function pickChar(ch, el) {
 function renderRecords() {
   flushTime();
   $('recBest').textContent = nfmt(S.best) + ' m';
+  renderGradeCard();
   renderChart();
   $('recGrid').innerHTML = statTiles().map(r => `<div><img src="${r[0]}" alt=""><span><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join('');
   $('shareStatsBtn').querySelector('span').textContent = t('share');
 }
 
 // Son 10 tırmanış: tepeler yumuşak eğriyle birleşir, çizgi ve noktalar yüksekliğe göre renklenir (alçak mavi → turuncu → yüksek altın)
-function renderChart() {
-  const el = $('recChart'), h = (S.hist || []).filter(v => v >= 0).slice(-10);
-  if (h.length < 2) { el.innerHTML = `<h3>${t('recent')}</h3><div class="ce">${t('recentNone')}</div>`; return; }
+function lineChart(h, title, gid) {
+  if (h.length < 2) return `<h3>${title}</h3><div class="ce">${t('recentNone')}</div>`;
   const VW = 300, VH = 132, L = 8, Rr = 8, T = 22, B = 18, top = Math.max(10, ...h) * 1.08;
   const X = i => L + (VW - L - Rr) * i / (h.length - 1), Y = v => T + (VH - T - B) * (1 - v / top);
   const pts = h.map((v, i) => [X(i), Y(v)]);
@@ -4895,16 +4961,49 @@ function renderChart() {
   }
   const col = v => { const u = Math.max(0, Math.min(1, v / top)); return u > 0.66 ? '#ffd34d' : u > 0.33 ? '#ff9a5c' : '#7fd0ff'; };
   const mx = h.indexOf(Math.max(...h)), grid = [0.25, 0.5, 0.75].map(f => `<line x1="${L}" x2="${VW - Rr}" y1="${(T + (VH - T - B) * f).toFixed(1)}" y2="${(T + (VH - T - B) * f).toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>`).join('');
-  el.innerHTML = `<h3>${t('recent')}</h3><svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${t('recent')}">
-    <defs><linearGradient id="cgL" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${VH - B}"><stop offset="0" stop-color="#ffd34d"/><stop offset=".5" stop-color="#ff9a5c"/><stop offset="1" stop-color="#7fd0ff"/></linearGradient>
-    <linearGradient id="cgF" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${VH - B}"><stop offset="0" stop-color="#ffd34d" stop-opacity=".38"/><stop offset=".6" stop-color="#ff9a5c" stop-opacity=".14"/><stop offset="1" stop-color="#7fd0ff" stop-opacity="0"/></linearGradient></defs>
+  return `<h3>${title}</h3><svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${title}">
+    <defs><linearGradient id="cgL${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${VH - B}"><stop offset="0" stop-color="#ffd34d"/><stop offset=".5" stop-color="#ff9a5c"/><stop offset="1" stop-color="#7fd0ff"/></linearGradient>
+    <linearGradient id="cgF${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${VH - B}"><stop offset="0" stop-color="#ffd34d" stop-opacity=".38"/><stop offset=".6" stop-color="#ff9a5c" stop-opacity=".14"/><stop offset="1" stop-color="#7fd0ff" stop-opacity="0"/></linearGradient></defs>
     ${grid}<line x1="${L}" x2="${VW - Rr}" y1="${VH - B}" y2="${VH - B}" stroke="rgba(255,255,255,.18)"/>
-    <path d="${d} L${X(h.length - 1).toFixed(1)},${VH - B} L${L},${VH - B} Z" fill="url(#cgF)"/>
-    <path d="${d}" fill="none" stroke="url(#cgL)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${d} L${X(h.length - 1).toFixed(1)},${VH - B} L${L},${VH - B} Z" fill="url(#cgF${gid})"/>
+    <path d="${d}" fill="none" stroke="url(#cgL${gid})" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
     ${pts.map((q, i) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${i === mx ? 5.5 : 3.8}" fill="${col(h[i])}" stroke="#1b1433" stroke-width="1.6"/>`).join('')}
     <text x="${pts[mx][0].toFixed(1)}" y="${(pts[mx][1] - 10).toFixed(1)}" text-anchor="${mx === 0 ? 'start' : mx === h.length - 1 ? 'end' : 'middle'}" fill="#ffd34d" font-size="12" font-weight="900">${nfmt(h[mx])} m</text>
     <text x="${X(h.length - 1).toFixed(1)}" y="${VH - 3}" text-anchor="end" fill="rgba(255,255,255,.55)" font-size="10" font-weight="700">${nfmt(h[h.length - 1])} m</text>
   </svg>`;
+}
+
+// 8 Ara (istek): Rekorlar grafiği üç sekme (yatay kaydırma + noktalar): son 10 · en yüksek 10 · sıralamadaki yerin
+function rankChart() {
+  const top = S.wTop, me = S.best || 0, VW = 300, VH = 132, L = 8, Rr = 8, T = 24, B = 18;
+  // oyuncu dağılımı: yükseğe çıkanlar üstel azalır; "ilk %p" = senden yükseğe çıkanların oranı
+  const pct = Math.max(0.01, 100 * Math.exp(-me / 1100)), pTxt = pct < 1 ? pct.toFixed(2) : pct < 10 ? pct.toFixed(1) : Math.round(pct);
+  const X = v => L + (VW - L - Rr) * Math.pow(Math.min(1, v / top), 0.42), dens = v => Math.exp(-v / 1100);   // logaritmik eksen benzeri: alttaki kalabalık görünür
+  const pts = []; for (let i = 0; i <= 60; i++) { const v = top * Math.pow(i / 60, 1 / 0.42); pts.push([X(v), T + (VH - T - B) * (1 - Math.max(0.02, dens(v)))]); }
+  const d = 'M' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L');
+  const mx = X(me), my = T + (VH - T - B) * (1 - Math.max(0.02, dens(me)));
+  return `<h3>${t('recRank')}</h3><svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${t('recRank')}">
+    <defs><linearGradient id="rkF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fd0ff" stop-opacity=".45"/><stop offset=".6" stop-color="#ff9a5c" stop-opacity=".25"/><stop offset="1" stop-color="#ffd34d" stop-opacity=".35"/></linearGradient></defs>
+    <line x1="${L}" x2="${VW - Rr}" y1="${VH - B}" y2="${VH - B}" stroke="rgba(255,255,255,.18)"/>
+    <path d="${d} L${VW - Rr},${VH - B} L${L},${VH - B} Z" fill="url(#rkF)"/>
+    <path d="${d}" fill="none" stroke="#ffd34d" stroke-width="2.6" stroke-linejoin="round"/>
+    <line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${T - 4}" y2="${VH - B}" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" fill="#fff" stroke="#1b1433" stroke-width="1.8"/>
+    <text x="${Math.min(VW - 70, Math.max(L, mx - 30)).toFixed(1)}" y="${T - 8}" fill="#fff" font-size="11.5" font-weight="900">${t('rkYou', { v: nfmt(me) + ' m', p: pTxt })}</text>
+    <circle cx="${VW - Rr}" cy="${(T + (VH - T - B) * 0.98).toFixed(1)}" r="4.5" fill="#ffd34d"/>
+    <text x="${VW - Rr}" y="${VH - 3}" text-anchor="end" fill="#ffd34d" font-size="10.5" font-weight="900">${t('rkTop', { v: nfmt(top) + ' m' })}</text>
+    <text x="${L}" y="${VH - 3}" fill="rgba(255,255,255,.55)" font-size="10" font-weight="700">0 m</text>
+  </svg>`;
+}
+function renderChart() {
+  const el = $('recChart'), hist = (S.hist || []).filter(v => v >= 0).slice(-10), top = (S.top || []).slice(0, 10);
+  const prev = el.querySelector('.chSl'), at = prev ? prev.scrollLeft : 0;
+  el.innerHTML = `<div class="chSl"><section>${lineChart(hist, t('recent'), 'a')}</section><section>${lineChart(top, t('recTop'), 'b')}</section><section>${rankChart()}</section></div><div class="chDots"><i class="on"></i><i></i><i></i></div>`;
+  const sl = el.querySelector('.chSl'), dots = [...el.querySelectorAll('.chDots i')];
+  const upd = () => { const k = Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth)); dots.forEach((d, i) => d.classList.toggle('on', i === k)); };
+  sl.addEventListener('scroll', upd, { passive: true });
+  dots.forEach((d, i) => d.addEventListener('click', () => sl.scrollTo({ left: i * sl.clientWidth, behavior: S.reduced ? 'auto' : 'smooth' })));
+  sl.scrollLeft = at; upd();
 }
 
 /* ---- paylaş / resim ---- */
@@ -5010,10 +5109,10 @@ let duel = { on: false, opp: null, inv: null, ask: null, round: 0, wins: [0, 0],
 const advertise = () => state === 'menu' || state === 'duelover';
 function netSync() {
   const adv = advertise() && !duel.on;
-  if (NATIVE) { try { window.HoptopApp.postMessage(JSON.stringify({ net: 'on', adv, id: S.nid, nick: S.nick, ch: S.char })); } catch (_) {} }
+  if (NATIVE) { try { window.HoptopApp.postMessage(JSON.stringify({ net: 'on', adv, id: S.nid, nick: S.nick, ch: S.char, gr: S.grade | 0 })); } catch (_) {} }
   else if ('BroadcastChannel' in window) {
     if (!NET.bc) { NET.bc = new BroadcastChannel('hoptop-net'); NET.bc.onmessage = e => netIn(e.data); }
-    if (adv) NET.bc.postMessage({ t: 'hello', id: S.nid, nick: S.nick, ch: S.char });
+    if (adv) NET.bc.postMessage({ t: 'hello', id: S.nid, nick: S.nick, ch: S.char, gr: S.grade | 0 });
     const now = performance.now(); let ch = false;
     for (const [id, p] of NET.peers) if (now - p.seen > 6000) { NET.peers.delete(id); ch = true; }
     if (ch) renderPeers();
@@ -5029,7 +5128,7 @@ function netSync() {
 }
 function duelSend(m, to) {
   const id = to || (duel.opp && duel.opp.id); if (!id) return;
-  m.from = S.nid; m.nick = S.nick; m.ch = S.char; m.wun = S.wun; duel.sentT = performance.now();   // wun: açık dünyalar (8 Ara, Codex P1)
+  m.from = S.nid; m.nick = S.nick; m.ch = S.char; m.wun = S.wun; m.gr = S.grade | 0; duel.sentT = performance.now();   // wun: açık dünyalar (8 Ara, Codex P1)
   if (BOTS.has(id)) return botRecv(id, m);
   if (NATIVE) { try { window.HoptopApp.postMessage(JSON.stringify({ net: 'send', to: id, m })); } catch (_) {} }
   else if (NET.bc) NET.bc.postMessage({ t: 'msg', to: id, m });
@@ -5039,12 +5138,12 @@ function netIn(o) {
   if (!o || typeof o !== 'object') return;
   if (o.t === 'peers' && Array.isArray(o.list)) {                 // uygulama: Bonjour'da görünen güncel liste
     NET.peers.clear();
-    for (const p of o.list.slice(0, 8)) if (p && p.id && p.id !== S.nid && !BOTS.has(String(p.id))) NET.peers.set(String(p.id), { id: String(p.id), nick: cleanNick(p.nick) || '?', ch: String(p.ch || 'top') });
+    for (const p of o.list.slice(0, 8)) if (p && p.id && p.id !== S.nid && !BOTS.has(String(p.id))) NET.peers.set(String(p.id), { id: String(p.id), nick: cleanNick(p.nick) || '?', ch: String(p.ch || 'top'), gr: grOk(p.gr) });
     renderPeers();
   } else if (o.t === 'hello') {                                    // tarayıcı: komşu sekme
     if (!o.id || o.id === S.nid) return;
     const had = NET.peers.has(o.id);
-    NET.peers.set(String(o.id), { id: String(o.id), nick: cleanNick(o.nick) || '?', ch: String(o.ch || 'top'), seen: performance.now() });
+    NET.peers.set(String(o.id), { id: String(o.id), nick: cleanNick(o.nick) || '?', ch: String(o.ch || 'top'), gr: grOk(o.gr), seen: performance.now() });
     if (!had) renderPeers();
   } else if (o.t === 'msg') {
     if (o.to && o.to !== S.nid) return;
@@ -5068,6 +5167,7 @@ function renderPeers() {
 }
 function duelInvite(id) {
   const p = NET.peers.get(id) || BOTS.get(id); if (!p || duel.on || duel.inv || state !== 'menu' && state !== 'duelover') return;   // aynı anda tek davet (Codex)
+  if (duel.rej && duel.rej.id === id) return;                    // "Müsait değil/Reddetti" yazısı 2 sn sürer
   duel.inv = { id, nick: p.nick, t: performance.now() }; renderPeers(); duelSend({ t: 'inv' }, id);
 }
 /* ---- 6 Ara (istek): Düello sekmesi. Liste: aynı ağdaki gerçek oyuncular önce, 10'a kadar dile özel adlı rakiplerle dolar.
@@ -5138,7 +5238,7 @@ function botFill() {
   for (const [id] of BOTS) if (Math.random() < 0.3 && !(duel.opp && duel.opp.id === id) && !(duel.inv && duel.inv.id === id)) BOTS.delete(id);   // biri çıkar, biri gelir
   const need = Math.max(0, 10 - NET.peers.size), ids = [...BOTS.keys()];
   while (ids.length > need) { const id = ids.pop(); if (!(duel.inv && duel.inv.id === id)) BOTS.delete(id); }
-  while (BOTS.size < need) { const id = 'r' + Math.random().toString(36).slice(2, 10); BOTS.set(id, { id, nick: botNick(), ch: CHARS[Math.random() * CHARS.length | 0].id, sk: 0.3 + Math.random() * 0.5 }); }
+  while (BOTS.size < need) { const id = 'r' + Math.random().toString(36).slice(2, 10); BOTS.set(id, { id, nick: botNick(), ch: CHARS[Math.random() * CHARS.length | 0].id, sk: 0.3 + Math.random() * 0.5, gr: botGrade() }); }
 }
 function openDuel() { botFill(); renderDuel(); $('dNick').placeholder = t('dPh'); show('duelScr'); $('duelScr').scrollTop = 0; }
 function renderDuel() {
@@ -5147,12 +5247,12 @@ function renderDuel() {
   $('dCount').textContent = nfmt(onlineCount());
   el.textContent = '';
   for (const p of list) {
-    const b = document.createElement('button'), wait = duel.inv && duel.inv.id === p.id;
-    b.className = 'dRowP' + (wait ? ' wait' : ''); b.dataset.go = 'invite'; b.dataset.id = p.id;
+    const b = document.createElement('button'), wait = duel.inv && duel.inv.id === p.id, rj = duel.rej && duel.rej.id === p.id ? duel.rej.k : '';
+    b.className = 'dRowP' + (wait ? ' wait' : '') + (rj ? ' rej' + (rj === 'busy' ? ' busy' : '') : ''); b.dataset.go = 'invite'; b.dataset.id = p.id;
     const nm = document.createElement('span'); nm.className = 'pn'; nm.textContent = p.nick;
     const sm = document.createElement('small'); sm.textContent = '● ' + t('dIn'); nm.appendChild(sm);
-    const em = document.createElement('em'); em.textContent = wait ? t('duelWait') : t('dRace');
-    b.append(nm, em); el.appendChild(b);
+    const em = document.createElement('em'); em.textContent = wait ? t('duelWait') : rj ? t(rj === 'busy' ? 'dBusyS' : 'dNoS') : t('dRace');
+    b.append(p.gr ? gradeImg(p.gr) : '', nm, em); el.appendChild(b);
   }
 }
 // adla davet: aynı ağda o ad varsa ona, yoksa o adla bir rakibe
@@ -5160,7 +5260,7 @@ $('dFind').addEventListener('submit', e => {
   e.preventDefault(); const inp = $('dNick'), n = cleanNick(inp.value); inp.blur(); if (!n || duel.on || duel.inv) return;
   const lo = n.toLocaleLowerCase('tr');
   let p = [...NET.peers.values(), ...BOTS.values()].find(q => q.nick.toLocaleLowerCase('tr') === lo);
-  if (!p) { const id = 'r' + Math.random().toString(36).slice(2, 10); p = { id, nick: n, ch: CHARS[Math.random() * CHARS.length | 0].id, sk: 0.3 + Math.random() * 0.5 }; BOTS.set(id, p); }
+  if (!p) { const id = 'r' + Math.random().toString(36).slice(2, 10); p = { id, nick: n, ch: CHARS[Math.random() * CHARS.length | 0].id, sk: 0.3 + Math.random() * 0.5, gr: botGrade() }; BOTS.set(id, p); }
   inp.value = ''; SFX.click(); duelInvite(p.id); renderDuel();
 });
 // Yerel rakip: gerçek eşin gönderdiği mesajların aynısını, insan gibi gecikmelerle üretir
@@ -5169,22 +5269,30 @@ function botSay(id, o, ms) { setTimeout(() => { const b = BOTS.get(id); if (b) d
 function botRecv(id, m) {
   const b = BOTS.get(id); if (!b) return;
   if (m.t === 'inv') {
-    if (Math.random() < 0.08) return botSay(id, { t: 'busy' }, 1500 + Math.random() * 2000);
-    botSay(id, { t: 'acc' }, 1100 + Math.random() * 2400);
+    // 8 Ara (istek): "Bekleniyor" 2-5 sn; sonra %50 kabul, %30 müsait değil, %20 reddetti
+    const wait = 2000 + Math.random() * 3000, r = Math.random();
+    if (r >= 0.5) return botSay(id, { t: r < 0.8 ? 'busy' : 'no' }, wait);
+    botSay(id, { t: 'acc' }, wait);
     clearInterval(BOTRUN.hb); BOTRUN.id = id;
     BOTRUN.hb = setInterval(() => { if (!duel.on && !(duel.inv && duel.inv.id === id)) { if (performance.now() - (BOTRUN.idleT || 0) > 20000) clearInterval(BOTRUN.hb); return; }
       BOTRUN.idleT = performance.now(); if (duel.on && duel.opp && duel.opp.id === id) botSay(id, { t: 'hb' }, 0); }, 1000);
   } else if (m.t === 'round') {
     botSay(id, { t: 'go', n: m.n }, 250 + Math.random() * 250);
     BOTRUN.id = id; botRound(id, b, +m.n);
-  } else if (m.t === 'bye') { if (BOTRUN.id === id) clearInterval(BOTRUN.run); }
+  } else if (m.t === 'contq') botSay(id, { t: 'contok', n: m.n }, 150 + Math.random() * 200);   // yerel rakip devamı hep kabul eder
+  else if (m.t === 'bye') { if (BOTRUN.id === id) clearInterval(BOTRUN.run); }
 }
 function botRound(id, b, n) {
   clearInterval(BOTRUN.run);
   // beceri: rakibin önceki turu kazanması zorlaştırır, kaybetmesi kolaylaştırır (çekişmeli dursun)
-  const lead = duel.wins[1] - duel.wins[0], sk = Math.max(0.12, Math.min(0.9, b.sk - lead * 0.12));
-  const goal = Math.random() < 0.25 + sk * 0.5, v = 5.6 + sk * 4 + Math.random() * 1.2;   // m/sn
-  const mEnd = goal ? DUEL_GOAL : Math.round(120 + Math.random() * (DUEL_GOAL - 200)), tEnd = mEnd / v * (0.92 + Math.random() * 0.16);
+  // 8 Ara (istek): zorluk rakibin rütbesine göre. Süre, oyuncunun kendi 1000 m hızına (TREF) oranla: 7-8 neredeyse yenilmez,
+  // 9 ancak kusursuz bir koşuyla (oyuncunun en iyisinin %12 altı) yenilir. Alt rütbelerde eski "çekişmeli dursun" esnekliği kalır.
+  const g = b.gr || 4, lead = duel.wins[1] - duel.wins[0];
+  const MUL = [1.4, 1.9, 1.6, 1.4, 1.25, 1.12, 1.04, 0.97, 0.93, 0.88][g], GP = [0.6, 0.45, 0.55, 0.65, 0.75, 0.85, 0.92, 0.97, 0.99, 1][g];
+  const rub = g <= 6 ? 1 + lead * 0.07 : 1, jit = g >= 7 ? 0.03 : 0.08;
+  const goal = Math.random() < GP - (g <= 6 ? lead * 0.08 : 0);
+  const tGoal = duelRef() * MUL * rub * (1 + (Math.random() * 2 - 1) * jit), v = DUEL_GOAL / tGoal;   // m/sn
+  const mEnd = goal ? DUEL_GOAL : Math.round(120 + Math.random() * (DUEL_GOAL - 200)), tEnd = goal ? tGoal : mEnd / v;
   let tt = -1, lastGt = 0, lastNow = 0, sent = false;
   // 6 Ara (istek: "AI karakteri zıplamıyor"): bot artık düz kaymıyor; platformdan platforma gerçek zıplama yaylarıyla çıkar.
   // Her sıçrayış: kalkış → hedef (mümkünse oyuncunun da gördüğü gerçek bir platform), yükselip inen yay, inişte kısa duruş.
@@ -5218,24 +5326,28 @@ function botRound(id, b, n) {
     botSay(id, { t: 'pos', n, x: Math.round(x), y: Math.round(-Math.max(0, mm) * PX_PER_M - R - arc), m: Math.max(0, Math.floor(mm)) }, 0);
   }, 40);
 }
+const grOk = v => { v = v | 0; return v >= 1 && v <= 9 ? v : 0; };   // ağdan gelen rütbe (Codex P3)
 function duelMsg(m) {
-  const from = String(m.from), nick = cleanNick(m.nick) || '?', ch = String(m.ch || 'top');
+  const from = String(m.from), nick = cleanNick(m.nick) || '?', ch = String(m.ch || 'top'), gr = grOk(m.gr);
   // Rakibin açık dünyaları; alan yoksa (kilitsiz eski sürüm ya da yerel rakip) hepsi açık sayılır
   const wun = Array.isArray(m.wun) ? m.wun.filter(x => typeof x === 'string').slice(0, 8) : null;
-  if (duel.on && duel.opp && from === duel.opp.id) { duel.lastRx = performance.now(); duel.opp.nick = nick; duel.opp.ch = ch; duel.opp.wun = wun; }
+  if (duel.on && duel.opp && from === duel.opp.id) { duel.lastRx = performance.now(); duel.opp.nick = nick; duel.opp.ch = ch; duel.opp.wun = wun; if (gr) duel.opp.gr = gr; }
   switch (m.t) {
     case 'inv':
       if (duel.on || !advertise() || duel.ask) return duelSend({ t: 'busy' }, from);
       if (duel.inv && duel.inv.id === from) {                    // ikisi aynı anda davet etti: küçük kimlik ev sahibi
-        duel.inv = null; duelBegin({ id: from, nick, ch, wun }, S.nid < from); return; }
-      duel.ask = { id: from, nick, ch, wun, t: performance.now() }; $('dAskT').textContent = t('duelAsk', { n: nick }); show('duelAsk'); SFX.combo(); haptic('medium');
+        duel.inv = null; duelBegin({ id: from, nick, ch, wun, gr }, S.nid < from); return; }
+      duel.ask = { id: from, nick, ch, wun, gr, t: performance.now() }; $('dAskT').textContent = t('duelAsk', { n: nick }); show('duelAsk'); SFX.combo(); haptic('medium');
       return;
     case 'acc':
-      if (duel.inv && duel.inv.id === from && !duel.on && advertise()) { duel.inv = null; duelBegin({ id: from, nick, ch, wun }, true); }
+      if (duel.inv && duel.inv.id === from && !duel.on && advertise()) { duel.inv = null; duelBegin({ id: from, nick, ch, wun, gr }, true); }
       else duelSend({ t: 'bye' }, from);                           // süresi dolmuş/oyundayken gelen kabul: karşı taraf beklemesin (Codex)
       return;
     case 'no': case 'busy':
-      if (duel.inv && duel.inv.id === from) { duel.inv = null; renderPeers(); banner(t(m.t === 'no' ? 'duelDeclined' : 'duelBusy', { n: nick })); } return;
+      if (duel.inv && duel.inv.id === from) {                    // 8 Ara: cevap 2 sn düğmede yazar, sonra "Yarış" geri gelir
+        duel.inv = null; const rj = duel.rej = { id: from, k: m.t };
+        if (!$('duelScr').classList.contains('on')) banner(t(m.t === 'no' ? 'duelDeclined' : 'duelBusy', { n: nick }));
+        renderPeers(); setTimeout(() => { if (duel.rej === rj) { duel.rej = null; renderPeers(); } }, 2000); } return;
   }
   if (!duel.on || !duel.opp || from !== duel.opp.id) return;     // aşağısı yalnız eşleşmiş rakipten
   switch (m.t) {
@@ -5255,10 +5367,17 @@ function duelMsg(m) {
       duel.op = { m: Math.max(0, m.m | 0), time: +m.time || 0, goal: !!m.goal };
       if (duel.op.goal && !duel.me && ['play', 'count', 'paused', 'pop', 'shop', 'upgrade'].includes(state)) duelDone('beaten');   // rakip zirvede: oyun bitti
       duelCheck(); break;
+    case 'contq': {                                                // 8 Ara: rakip 100 altınla devam etmek istiyor
+      const ok = +m.n === duel.round && duel.op && !duel.op.goal && duel.res.length < duel.round;
+      if (ok) duel.op = null;                                      // bitişi geçersiz: rakip sürüyor
+      duelSend({ t: ok ? 'contok' : 'contno', n: +m.n }); break; }
+    case 'contok': duelContOk(+m.n); break;
+    case 'contno': if (duel.contQ && duel.contQ.n === +m.n) { duel.contQ = null; contBtn(); } break;
     case 'bye': duelBroken('duelLeft'); break;
   }
 }
 function duelBegin(opp, host) {
+  if (!opp.gr && BOTS.has(opp.id)) opp.gr = BOTS.get(opp.id).gr;   // rakibin rozeti sonuç tablosunda da görünsün
   clearTimeout(duel.nextTO);
   duel = { on: true, host, opp, inv: null, ask: null, round: 0, wins: [0, 0], res: [], me: null, op: null, seed: 1, lastRx: performance.now(), nextTO: 0, sentT: 0, pending: null, waitGo: null, waitT: 0 };
   netSync(); renderPeers();
@@ -5286,7 +5405,10 @@ function duelDone(reason) {
   if (duel.me || !duel.on) return;
   state = 'duelwait'; windOn(false); bankRun(); flushTime(); save();
   duel.me = { m: Math.min(DUEL_GOAL, Math.floor(-maxY / PX_PER_M)), time: +elapsed.toFixed(2), goal: reason === 'goal' };
+  duel.why = reason;
+  if (reason === 'goal' && (!S.dBest || elapsed < S.dBest)) { S.dBest = +elapsed.toFixed(2); save(); }   // bot zorluğunun ölçüsü
   duelSend({ t: 'done', n: duel.round, ...duel.me });
+  gradeCheck(1600);
   if (reason === 'goal') { SFX.goal(); buzz([30, 40, 30]); }
   setTimeout(duelCheck, reason === 'goal' ? 700 : 350);
 }
@@ -5298,7 +5420,7 @@ function duelCheck() {
     const o = duel.opp.pos;
     if (!duel.waitT) duel.waitT = performance.now();
     if (performance.now() - duel.waitT > 150000) return duelBroken('duelLost');   // 2,5 dk sonuç gelmedi (Codex)
-    dResShow({ title: t('duelRound', { n: duel.round }), big: rv(duel.me), note: t('duelOppPlaying', { n: duel.opp.nick, m: o ? Math.max(0, Math.floor(-(o.y + R) / PX_PER_M)) : 0 }), final: false });
+    dResShow({ title: t('duelRound', { n: duel.round }), big: "", note: t('duelOppPlaying', { n: duel.opp.nick, m: o ? Math.max(0, Math.floor(-(o.y + R) / PX_PER_M)) : 0 }), final: false });
     clearTimeout(duel.nextTO); duel.nextTO = setTimeout(duelCheck, 400); return;
   }
   if (duel.res.length >= duel.round) return;
@@ -5345,13 +5467,17 @@ function duelLeave() {
 function dResShow(o) {
   $('dResT').textContent = o.title; $('dResBig').textContent = o.big; $('dResNote').textContent = o.note || '';
   const sc = $('duelRes'); sc.classList.toggle('final', !!o.final); sc.classList.toggle('won', o.win === 0); sc.classList.toggle('lost', o.win === 1);
-  $('dResAct').hidden = false; $('dResAct').classList.toggle('one', !o.final); $('dResAct').querySelector('[data-go=rematch]').hidden = !o.final;
+  $('dResAct').hidden = false; $('dResAct').querySelector('[data-go=rematch]').disabled = !o.final;
+  $('dResM').textContent = duel.me ? rv(duel.me) : ''; $('dResC').textContent = '● ' + nfmt(S.bank || 0);
+  contBtn();
+  $('dContC').textContent = t('dContC', { n: CONT_COST });
   const board = $('dBoard'); board.textContent = '';
   const opp = duel.opp || { nick: '?', ch: 'top' };
   [[S.nick || t('you'), S.char, 0], [opp.nick, opp.ch, 1]].forEach(([nick, ch, k]) => {
     const row = document.createElement('div'); row.className = 'dRow' + (o.final && o.win === k ? ' champ' : '');
     const cv = document.createElement('canvas'); cv.width = cv.height = 96; cv.className = 'dFace'; drawMini(cv, ch, o.final ? (o.win === k ? 'joy' : o.win === 1 - k ? 'sad' : 'happy') : 'happy');
     const nm = document.createElement('span'); nm.className = 'dNick'; nm.textContent = nick;
+    const gr = k ? opp.gr : S.grade; if (gr) nm.prepend(gradeImg(gr));
     const dots = document.createElement('span'); dots.className = 'dDots';
     for (let i = 0; i < 3; i++) { const r = duel.res[i], d = document.createElement('i');
       d.className = !r ? '' : r.w === k ? 'w' : r.w < 0 ? 'd' : 'l'; if (r) d.textContent = rv(k ? r.op : r.me); dots.appendChild(d); }
@@ -5359,6 +5485,82 @@ function dResShow(o) {
     row.append(cv, nm, dots, n); board.appendChild(row);
   });
   if (!$('duelRes').classList.contains('on')) show('duelRes');
+}
+/* ---- 8 Ara (istek): düelloda düşünce 100 altınla kaldığın yerden devam ---- */
+const CONT_COST = 100;
+const canCont = () => duel.on && state === 'duelwait' && !!duel.me && !duel.me.goal && (duel.why === 'fall' || duel.why === 'pop') && !duel.op && duel.res.length < duel.round;
+// Codex P1: devam rakibin onayıyla başlar. Önce "contq" sorulur; rakip bitişimi henüz sonuçlandırmadıysa geçersiz sayıp
+// "contok" der, sonuçlandırdıysa "contno". Altın ancak onay gelince düşer, koşu ancak o zaman sürer.
+function contBtn() { const cb = $('dResAct').querySelector('[data-go=duelcont]'); if (cb) cb.disabled = !canCont() || (S.bank || 0) < CONT_COST || !!duel.contQ; }
+function duelCont() {
+  if (!canCont() || (S.bank || 0) < CONT_COST || duel.contQ) return;
+  const q = duel.contQ = { n: duel.round }; contBtn();
+  duelSend({ t: 'contq', n: duel.round });
+  setTimeout(() => { if (duel.contQ === q) { duel.contQ = null; contBtn(); } }, 4000);   // cevap gelmezse düğme geri açılır
+}
+function duelContOk(n) {
+  const q = duel.contQ; if (!q || q.n !== n) return; duel.contQ = null;
+  if (!canCont() || (S.bank || 0) < CONT_COST) {                 // bu arada tur sonuçlandı: rakip bitişimi geri alsın
+    if (duel.me && n === duel.round) duelSend({ t: 'done', n, ...duel.me }); contBtn(); return; }
+  S.bank -= CONT_COST; save();
+  clearTimeout(duel.nextTO); duel.me = null; duel.waitT = 0; coinsBanked = false;
+  ADS.reason = duel.why; reviveRun(); SFX.coin();
+}
+// 1000 m düello hızı ölçüsü (sn): oyuncunun en iyi düello süresi; yoksa ortalama tırmanış hızından tahmin
+function duelRef() {
+  if (S.dBest > 0) return Math.max(55, Math.min(240, S.dBest));
+  const sp = (S.st.dist || 0) / Math.max(120, S.st.time || 0);    // m/sn (düşüşler dahil ortalama)
+  return Math.max(70, Math.min(200, DUEL_GOAL / Math.max(5, Math.min(13, sp * 1.5 || 7))));
+}
+
+/* ---- 8 Ara (istek): 9 kademeli rütbe. Beş ölçü birlikte: en yüksek tırmanış, en iyi skor, toplam tırmanış, oyun süresi,
+   oynanan tur. Bir kademe için HEPSİ yetmeli (tek bir şeyi kasarak atlanmaz). Eşikler yaklaşık 2-2,5 kat büyür; son iki kademe
+   aylarca oynayan ve gerçekten yükseğe çıkabilen oyuncu için. ---- */
+const GRADES = [   // [en yüksek m, en iyi skor, toplam m, süre sn, tur]
+  null,
+  [0, 0, 0, 0, 0],                          // 1 Yeni
+  [150, 250, 1000, 600, 5],                 // 2 Amatör
+  [400, 800, 5000, 1800, 20],               // 3 Çırak
+  [800, 1700, 15000, 5400, 50],             // 4 Kalfa
+  [1500, 3200, 40000, 14400, 120],          // 5 Usta
+  [2500, 5500, 90000, 28800, 250],          // 6 Büyükusta
+  [4000, 9000, 180000, 54000, 450],         // 7 Ordinaryüs
+  [6000, 14000, 350000, 108000, 800],       // 8 Efsane
+  [8000, 20000, 700000, 216000, 1500]       // 9 Ölümsüz
+];
+const gradeVals = () => [S.best || 0, S.bestScore || 0, S.st.dist || 0, S.st.time || 0, S.st.runs || 0];
+function rankOf() { const v = gradeVals(); let g = 1; for (let i = 2; i <= 9; i++) { if (GRADES[i].every((r, k) => v[k] >= r)) g = i; else break; } return g; }
+function gradeImg(g) { const im = document.createElement('img'); im.className = 'gb'; im.src = 'badges/g' + g + '.png'; im.alt = t('g' + g); im.title = t('g' + g); return im; }
+// 8 Ara (istek): çevrimiçi rakipler oyuncunun rütbesi çevresinde yoğun (±2-3 kademe); uzaklaştıkça seyrekleşir.
+// Rütbe 1 iken 10 kişiden ~4-5'i 1-2, 9'luk biri ancak yüzde 1 olasılıkla çıkar.
+const BOTGW = [6, 6, 5, 4, 2.5, 1.4, 0.7, 0.35, 0.15];   // kademe farkına göre ağırlık
+function botGrade() {
+  const me = Math.max(1, S.grade || rankOf()), w = [0];
+  for (let g = 1; g <= 9; g++) w.push(BOTGW[Math.abs(g - me)]);
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let g = 1; g <= 9; g++) { if ((r -= w[g]) < 0) return g; } return me;
+}
+function gradeCheck(delay) {
+  const g = rankOf();
+  if (g <= (S.grade || 0)) return;
+  S.grade = g; save();
+  setTimeout(() => gradeShow(g), delay || 0);
+}
+const RKQ = { q: [] };
+function gradeShow(g) {
+  const el = $('gradePop'); if (el.classList.contains('on')) { RKQ.q.push(g); return; }
+  if (!['over', 'menu', 'duelwait', 'duelover'].includes(state)) { setTimeout(() => gradeShow(g), 1000); return; }   // oyun sürerken açılmaz (Codex P2)
+  $('gpImg').src = 'badges/g' + g + '.png'; $('gpName').textContent = t('g' + g);
+  el.classList.add('on'); SFX.record(); haptic('heavy'); confetti(); buzz([30, 40, 30]);
+}
+function gradeClose() { $('gradePop').classList.remove('on'); const n = RKQ.q.shift(); if (n) setTimeout(() => gradeShow(n), 250); }
+function renderGradeCard() {
+  const g = Math.max(1, S.grade || rankOf()), el = $('gCard');
+  const nx = g < 9 ? GRADES[g + 1] : null, v = gradeVals();
+  const f = nx ? nx.reduce((a, r, k) => a + Math.min(1, r ? v[k] / r : 1), 0) / nx.length : 1;
+  el.innerHTML = `<img src="badges/g${g}.png" alt=""><div><small>${t('gRank')}</small><b></b>${nx ? `<div class="gBar"><i style="width:${(f * 100).toFixed(0)}%"></i></div><em></em>` : ''}</div>`;
+  el.querySelector('b').textContent = t('g' + g);
+  if (nx) el.querySelector('em').textContent = t('gNext', { g: t('g' + (g + 1)), p: Math.floor(f * 100) });
 }
 function drawMini(cv, chId, md) {
   const c = cv.getContext('2d'), ch = CHARS.find(x => x.id === chId) || CHARS[0];
@@ -5409,6 +5611,8 @@ document.addEventListener('click', e => {
   else if (go === 'invite') duelInvite(b.dataset.id);
   else if (go === 'duelyes') { const a = duel.ask; duel.ask = null; if (a) { duelSend({ t: 'acc' }, a.id); duelBegin(a, false); } else show('menu'); }
   else if (go === 'duelno') { const a = duel.ask; duel.ask = null; if (a) duelSend({ t: 'no' }, a.id); if (state === 'duelover') show('duelRes'); else show('menu'); }
+  else if (go === 'duelcont') duelCont();
+  else if (go === 'gradeok') gradeClose();
   else if (go === 'rematch') { if (duel.opp) { duelInvite(duel.opp.id); $('dResNote').textContent = t('duelWait'); } }
   else if (go === 'leaveshop') { show(null); state = 'play'; windOn(true); }   // 1.2.1: sayaçsız, hemen devam
   else if (go === 'share') share();
@@ -5419,7 +5623,7 @@ document.addEventListener('click', e => {
   else if (go === 'settings') { syncSettings(); show('settings'); }
   else if (go === 'resetrec') {
     if (!resetArm) { resetArm = true; b.textContent = t('sureQ'); return; }
-    S.race1000 = []; S.race2000 = []; S.daily = { d: '', list: [] }; S.hist = []; S.best = 0; S.bestScore = 0; S.ghosts = {}; save(); b.textContent = t('deleted'); resetArm = false;
+    S.race1000 = []; S.race2000 = []; S.daily = { d: '', list: [] }; S.hist = []; S.top = []; S.best = 0; S.bestScore = 0; S.ghosts = {}; save(); b.textContent = t('deleted'); resetArm = false;
   }
   else if (go === 'games') openGames('settings');
   else if (go === 'gamesback') { if (gamesFrom === 'settings') { syncSettings(); show('settings'); } else show('menu'); }
@@ -5540,7 +5744,7 @@ const LOGO = (() => {
   requestAnimationFrame(frame);
   return { L, step };
 })();
-window.__zz = { TAB, MUS, get aliens() { return aliens; }, get orbs() { return orbs; }, ALN, alienSpawn, ALN_IM, drawPlat, LOGO, BG, FG, FG_N, get HD() { return HD; }, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
+window.__zz = { TAB, MUS, gradeShow, rankOf, renderGradeCard, botGrade, duelRef, BOTS, canCont, get aliens() { return aliens; }, get orbs() { return orbs; }, ALN, alienSpawn, ALN_IM, drawPlat, LOGO, BG, FG, FG_N, get HD() { return HD; }, get duel() { return duel; }, dResShow, t, get fishes() { return fishes; }, stepFish, fishLane, get P() { return P; }, get plats() { return plats; }, get state() { return state; }, spikeHit, popBall, land, foeLand, genUpTo, goPlay, switchWorld, get WT() { return WT; },
   get meters() { return Math.floor(-maxY / PX_PER_M); }, get coins() { return coins; }, set coins(v) { coins = v; },
   get chain() { return chain; }, get perfects() { return perfects; }, get items() { return items; },
   bgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); }, fgAt(m) { camY = -(m * PX_PER_M + 0.42 * H); drawBackdrop(); const st = state; state = 'play'; drawFG(FGC.last); state = st; }, setWorld, get WORLD() { return WORLD; }, prismTurn, tick(n) { for (let i = 0; i < n; i++) step(1 / 120); draw(); }, sim(n) { for (let i = 0; i < n; i++) step(1 / 120); }, get parts() { return parts; }, start, openShop, openUpgrade, onTap, collect, applyUpgrade, get pows() { return pows; }, addPow, PRISM, BODY, mood, impact, get camY() { return camY; }, warp(m) { const y = -m * PX_PER_M; P.y = y - R; P.vy = -JUMP; P.stand = null; maxY = y; camY = P.y - H * 0.42; topGen = y - 20; plats = [{ x: W / 2 - 50, y, w: 100, type: 'n' }]; items = []; aliens = []; orbs = []; ALN.hold = null; alnT = 4; alnSeen = false; P.mx = P.vax = 0; P.stick = 0; P.tele = null; nextMilestone = Math.ceil(m / 100) * 100 + 100; nextUpgM = nextCosM = nextShopM = Infinity; genUpTo(camY - 60); }, endRun, cfg(md, g, my) { if (md) { mode = md; GOALM = g; } if (my != null) maxY = my; }, get S() { return S; }, get hurtT() { return hurtT; }, set hurtT(v) { hurtT = v; }, get dropSt() { return dropSt; }, get CA() { return CA; }, drawBody, CHARS, get R() { return R; } };
