@@ -981,6 +981,8 @@ const S = Object.assign({
   // mağaza uygulamasında ses açık başlar; tarayıcıda kapalı
   sound: !!window.HoptopApp, vol: 0.6, mvol: 0.6, vib: true, sens: 1.3, lang: 'tr', bigui: false, reduced: false
 }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch { return {}; } })());
+// Codex P1: düello sürerken uygulama kapandıysa düşen katılım ücreti açılışta geri verilir
+if (S.dFee > 0) { S.bank = (S.bank || 0) + S.dFee; S.dFee = 0; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} }
 // 8 Ara: 10 dil. Kod → [görünen ad, Intl yerel ayarı]. Kayıt yoksa cihaz diline göre seçilir.
 const LANGS = { tr: ['Türkçe', 'tr-TR'], en: ['English', 'en-US'], pt: ['Português (Brasil)', 'pt-BR'], es: ['Español (Latinoamérica)', 'es-419'],
   ja: ['日本語', 'ja-JP'], id: ['Bahasa Indonesia', 'id-ID'], de: ['Deutsch', 'de-DE'], ko: ['한국어', 'ko-KR'], fr: ['Français', 'fr-FR'], zh: ['繁體中文', 'zh-TW'] };
@@ -5374,8 +5376,8 @@ function duelMsg(m) {
       if (duel.op.goal && !duel.me && ['play', 'count', 'paused', 'pop', 'shop', 'upgrade'].includes(state)) duelDone('beaten');   // rakip zirvede: oyun bitti
       duelCheck(); break;
     case 'contq': {                                                // 8 Ara: rakip 100 altınla devam etmek istiyor
-      const ok = +m.n === duel.round && duel.op && !duel.op.goal && duel.res.length < duel.round;
-      if (ok) duel.op = null;                                      // bitişi geçersiz: rakip sürüyor
+      const ok = +m.n === duel.round && duel.res.length < duel.round && (duel.op ? !duel.op.goal : duel.contAcc === +m.n);   // tekrar sorulursa yine kabul (Codex P2)
+      if (ok) { duel.op = null; duel.contAcc = +m.n; }                                      // bitişi geçersiz: rakip sürüyor
       duelSend({ t: ok ? 'contok' : 'contno', n: +m.n }); break; }
     case 'contok': duelContOk(+m.n); break;
     case 'contno': if (duel.contQ && duel.contQ.n === +m.n) { duel.contQ = null; contBtn(); } break;
@@ -5386,13 +5388,13 @@ function duelMsg(m) {
    Ücret düello başlarken düşer; berabere biterse ya da rakip ayrılırsa/bağlantı koparsa geri verilir. */
 const duelFee = () => 50 * Math.max(1, S.grade || rankOf()), duelPrize = () => 300 * Math.max(1, S.grade || rankOf());
 const duelPoor = () => (S.bank || 0) < duelFee();
-function duelRefund() { if (duel.fee) { S.bank = (S.bank || 0) + duel.fee; duel.fee = 0; save(); } }
+function duelRefund() { if (duel.fee) { S.bank = (S.bank || 0) + duel.fee; duel.fee = 0; } S.dFee = 0; save(); }
 function duelBegin(opp, host) {
   if (duelPoor()) { duelSend({ t: 'bye' }, opp.id); duel.inv = null; banner(t('dPoor', { n: nfmt(duelFee()) })); renderPeers(); return; }   // davetten sonra altın harcandı (Codex P2)
   if (!opp.gr && BOTS.has(opp.id)) opp.gr = BOTS.get(opp.id).gr;   // rakibin rozeti sonuç tablosunda da görünsün
   clearTimeout(duel.nextTO);
   duel = { on: true, host, opp, inv: null, ask: null, round: 0, wins: [0, 0], res: [], me: null, op: null, seed: 1, lastRx: performance.now(), nextTO: 0, sentT: 0, pending: null, waitGo: null, waitT: 0 };
-  duel.fee = duelFee(); duel.prize = duelPrize(); S.bank = (S.bank || 0) - duel.fee; save();
+  duel.fee = duelFee(); duel.prize = duelPrize(); S.bank = (S.bank || 0) - duel.fee; S.dFee = duel.fee; save();
   netSync(); renderPeers();
   dResShow({ title: t('duelVsT', { n: opp.nick }), big: t('duelStarting'), note: '', final: false });
   if (host) duel.nextTO = setTimeout(duelHostNext, 1600);
@@ -5407,6 +5409,7 @@ function duelHostNext() {
 }
 function duelRound(r) {
   clearTimeout(duel.nextTO); clearTimeout(goPlay.to);
+  const gp = $('gradePop'); if (gp.classList.contains('on')) { gp.classList.remove('on'); const g = +gp.dataset.g; if (g) setTimeout(() => gradeShow(g), 1000); }   // Codex P2
   duel.round = r.n; duel.seed = r.seed || 1; duel.me = duel.op = null; duel.waitT = 0; duel.opp.pos = duel.opp.d = null; duel.posT = 0;
   $('menu').classList.remove('go'); $('hud').classList.remove('enter'); $('pauseBtn').classList.remove('enter');
   mode = 'duel'; GOALM = DUEL_GOAL; setWorld(r.world); bgLoDrop(); reset();
@@ -5460,7 +5463,7 @@ function duelFinal() {
   const [a, b] = duel.wins, sm = duel.res.reduce((s, r) => s + r.me.m, 0), so = duel.res.reduce((s, r) => s + r.op.m, 0);
   const w = a > b ? 0 : a < b ? 1 : sm > so ? 0 : sm < so ? 1 : -1;
   state = 'duelover'; duel.on = false; clearTimeout(duel.nextTO); netSync();
-  let note = '';
+  let note = ''; S.dFee = 0; save();   // ücret sonuçlandı (kalıcı kayıt temizlenir)
   if (w === 0 && duel.prize) { S.bank = (S.bank || 0) + duel.prize; note = t('dPrize', { n: nfmt(duel.prize) }); duel.fee = 0; save(); }
   else if (w < 0 && duel.fee) { note = t('dRefund', { n: nfmt(duel.fee) }); duelRefund(); }
   dResShow({ title: t('duelChamp'), big: w < 0 ? t('duelDraw') : w === 0 ? t('duelYouWon') : t('duelWonBy', { n: duel.opp.nick }), note, final: true, win: w });
@@ -5477,7 +5480,7 @@ function duelBroken(key) {
   netSync();
 }
 function duelLeave() {
-  if (duel.on) duelSend({ t: 'bye' });
+  if (duel.on) { duelSend({ t: 'bye' }); duel.fee = 0; S.dFee = 0; save(); }   // kendi isteğiyle ayrılan ücreti bırakır
   clearTimeout(duel.nextTO); duel.on = false; duel.ask = null;
 }
 // ara puanlama ve kazanan ekranı (aynı ekran): skor tahtası 3 oyunluk noktalarla
@@ -5513,10 +5516,12 @@ function duelCont() {
   if (!canCont() || (S.bank || 0) < CONT_COST || duel.contQ) return;
   const q = duel.contQ = { n: duel.round }; contBtn();
   duelSend({ t: 'contq', n: duel.round });
-  setTimeout(() => { if (duel.contQ === q) { duel.contQ = null; contBtn(); } }, 4000);   // cevap gelmezse düğme geri açılır
+  setTimeout(() => { if (duel.contQ === q) { duel.contQ = null; contBtn(); } }, 6000);   // cevap gelmezse düğme geri açılır
 }
 function duelContOk(n) {
-  const q = duel.contQ; if (!q || q.n !== n) return; duel.contQ = null;
+  const q = duel.contQ;
+  if (!q || q.n !== n) { if (duel.on && duel.me && n === duel.round) duelSend({ t: 'done', n, ...duel.me }); return; }   // geç onay: rakip bitişimi geri yüklesin (Codex P2)
+  duel.contQ = null;
   if (!canCont() || (S.bank || 0) < CONT_COST) {                 // bu arada tur sonuçlandı: rakip bitişimi geri alsın
     if (duel.me && n === duel.round) duelSend({ t: 'done', n, ...duel.me }); contBtn(); return; }
   S.bank -= CONT_COST; save();
@@ -5566,8 +5571,8 @@ function gradeCheck(delay) {
 const RKQ = { q: [] };
 function gradeShow(g) {
   const el = $('gradePop'); if (el.classList.contains('on')) { RKQ.q.push(g); return; }
-  if (!['over', 'menu', 'duelwait', 'duelover'].includes(state)) { setTimeout(() => gradeShow(g), 1000); return; }   // oyun sürerken açılmaz (Codex P2)
-  $('gpImg').src = 'badges/g' + g + '.png'; $('gpName').textContent = t('g' + g);
+  if (!['over', 'menu', 'duelover'].includes(state)) { setTimeout(() => gradeShow(g), 1000); return; }   // düello turları arasında da açılmaz (Codex P2)   // oyun sürerken açılmaz (Codex P2)
+  el.dataset.g = g; $('gpImg').src = 'badges/g' + g + '.png'; $('gpName').textContent = t('g' + g);
   el.classList.add('on'); SFX.record(); haptic('heavy'); confetti(); buzz([30, 40, 30]);
 }
 function gradeClose() { $('gradePop').classList.remove('on'); const n = RKQ.q.shift(); if (n) setTimeout(() => gradeShow(n), 250); }
